@@ -25,7 +25,9 @@ mvn -version
 
 Mở thư mục gốc của repository trong terminal hoặc VS Code. Các lệnh bên dưới giả định terminal đang ở thư mục có `README.md`.
 
-File cấu hình thật `com.hotelBooking/src/main/resources/db.properties` được Git bỏ qua để tránh đẩy thông tin máy cá nhân hoặc mật khẩu lên repository. Tạo file này từ mẫu một lần:
+### Tạo file db.properties từ mẫu
+
+File cấu hình thật `com.hotelBooking/src/main/resources/db.properties` được Git bỏ qua để tránh đẩy thông tin máy cá nhân hoặc mật khẩu lên repository. Tạo file này từ mẫu một lần bằng powershell:
 
 ```powershell
 $config = ".\com.hotelBooking\src\main\resources\db.properties"
@@ -38,47 +40,109 @@ Mở `db.properties`, đặt `db.username` và `db.password` theo tài khoản M
 
 > Ứng dụng Java không tự đọc file `.env`. Nếu dùng biến môi trường, hãy đặt chúng trong terminal trước khi chạy Tomcat hoặc cấu hình trong môi trường chạy của IDE.
 
+### Nội dung file mẫu (db.properties.example)
+
+Đây là nội dung file `com.hotelBooking/config/db.properties.example` để tham khảo:
+
+```properties
+# Copy file nay sang src/main/resources/db.properties va dien thong tin local.
+db.driver=com.mysql.cj.jdbc.Driver
+db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false
+db.username=hotel_app
+db.password=CHANGE_ME
+```
+
+Sau khi copy sang `db.properties`, thay `hotel_app` và `CHANGE_ME` bằng username/password MySQL thực tế trên máy bạn.
+
 ## 3. Tạo database phát triển
 
-### Cài mới trên database rỗng
+> [!WARNING]
+> `database/hotel_schema.sql` có các lệnh `DROP TABLE IF EXISTS`. Chỉ chạy cho môi trường phát triển mới hoặc database có thể xóa hoàn toàn. Không chạy trên database đang có dữ liệu cần giữ.
 
-`database/hotel_schema.sql` tạo database `hotel_booking`, tạo bảng và nạp dữ liệu mẫu. Script có các lệnh `DROP TABLE`; chỉ chạy cho môi trường phát triển mới hoặc database có thể xóa hoàn toàn.
+### Dùng MySQL Workbench
 
-Trong **Command Prompt (cmd.exe)**, tại thư mục gốc dự án, chạy:
+[MySQL Workbench](https://dev.mysql.com/downloads/workbench/) là công cụ GUI chính thức của MySQL, phù hợp khi cài MySQL Server độc lập (không dùng XAMPP).
 
-```bat
-mysql -u root -p < database\hotel_schema.sql
-```
+#### Cài mới (lần đầu)
 
-Nhập mật khẩu MySQL `root` khi được hỏi. Script sẽ tạo database `hotel_booking`.
+1. Mở MySQL Workbench, kết nối vào server local (thường là `root@localhost`).
+2. Vào menu **File > Open SQL Script**, chọn file `database/hotel_schema.sql` trong thư mục dự án.
+3. Nhấn nút **Execute** (sét vàng ⚡) hoặc `Ctrl+Shift+Enter` để chạy toàn bộ script.
+4. Workbench tự tạo database `hotel_booking`, toàn bộ bảng và dữ liệu mẫu.
+5. Kiểm tra kết quả: ở panel **Schemas** bên trái, refresh và xem database `hotel_booking` vừa xuất hiện với đầy đủ bảng.
 
-Tạo tài khoản riêng để ứng dụng kết nối local thay vì dùng `root`:
+#### Tạo user riêng cho ứng dụng
 
-```bat
-mysql -u root -p
-```
+1. Vào menu **Server > Users and Privileges**.
+2. Nhấn **Add Account**, điền:
+   - **Login Name:** `hotel_app`
+   - **Password / Confirm Password:** mật khẩu local của bạn
+   - **Limit to Hosts Matching:** `localhost`
+3. Chuyển tab **Schema Privileges**, nhấn **Add Entry**, chọn schema `hotel_booking`.
+4. Tích **SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, INDEX, ALTER**, nhấn **Apply**.
 
-Tại dấu nhắc MySQL, chạy (thay mật khẩu mẫu bằng mật khẩu local của bạn):
+#### Chạy migrations
 
-```sql
-CREATE USER IF NOT EXISTS 'hotel_app'@'localhost' IDENTIFIED BY 'THAY_BANG_MAT_KHAU_LOCAL';
-GRANT ALL PRIVILEGES ON hotel_booking.* TO 'hotel_app'@'localhost';
-FLUSH PRIVILEGES;
-EXIT;
-```
+Dùng migrations khi database đang có dữ liệu và chỉ cần áp dụng thêm thay đổi schema mới.
 
-Nếu tài khoản `hotel_app` đã tồn tại và cần đổi mật khẩu, chạy `ALTER USER 'hotel_app'@'localhost' IDENTIFIED BY 'MAT_KHAU_MOI';` trước khi tiếp tục.
+**Danh sách migrations hiện có:**
 
-### Database đã có dữ liệu
+| File | Nội dung |
+|------|----------|
+| `V1__admin_revenue.sql` | Tạo bảng `admin_revenue` theo dõi doanh thu |
+| `V2__booking_room_assignments.sql` | Tạo bảng `booking_rooms` cho gán phòng vào đặt phòng |
 
-Không import `hotel_schema.sql` lên database đang có dữ liệu cần giữ. Sao lưu database trước, sau đó chạy lần lượt các script trong `database/migrations/` theo thứ tự phiên bản:
+1. Trong Workbench, vào **Server > Data Export**, xuất backup database `hotel_booking` trước khi chạy.
+2. Vào **File > Open SQL Script**, mở từng file migration theo thứ tự (V1 trước, V2 sau).
+3. Đảm bảo đang kết nối đúng schema `hotel_booking` (chọn từ dropdown **Default Schema** trên thanh toolbar hoặc chạy `USE hotel_booking;` ở đầu script).
+4. Nhấn **Execute** (⚡) để chạy.
+5. Kiểm tra bảng mới trong panel **Schemas** sau khi chạy xong.
 
-```bat
-mysql -u hotel_app -p hotel_booking < database\migrations\V1__admin_revenue.sql
-mysql -u hotel_app -p hotel_booking < database\migrations\V2__booking_room_assignments.sql
-```
+> [!IMPORTANT]
+> Không chạy lại migration đã áp dụng. Các bảng dùng `CREATE TABLE IF NOT EXISTS` nên sẽ bỏ qua nếu đã tồn tại, nhưng vẫn nên kiểm tra trước.
 
-Nếu MySQL user ứng dụng không có quyền tạo bảng/trigger, chạy migration bằng một tài khoản quản trị database. Không chạy lại migration đã áp dụng nếu chưa kiểm tra trạng thái schema và tác động của câu lệnh.
+---
+
+### Dùng phpMyAdmin (XAMPP)
+
+Nếu đang dùng **XAMPP**, MySQL đã được tích hợp sẵn và quản lý qua phpMyAdmin.
+
+#### Khởi động MySQL trong XAMPP
+
+1. Mở **XAMPP Control Panel**.
+2. Nhấn **Start** ở hàng **MySQL** (và **Apache** nếu cần dùng phpMyAdmin qua trình duyệt).
+3. Mở trình duyệt vào `http://localhost/phpmyadmin`.
+
+#### Cài mới (lần đầu)
+
+1. Trong phpMyAdmin, chọn tab **Import** ở thanh menu trên cùng (không chọn database nào trước).
+2. Nhấn **Choose File**, chọn `database/hotel_schema.sql` trong thư mục dự án.
+3. Giữ nguyên các tùy chọn mặc định (Character set: `utf8mb4`), nhấn **Import**.
+4. phpMyAdmin tự tạo database `hotel_booking` cùng toàn bộ bảng và dữ liệu mẫu.
+5. Kiểm tra: database `hotel_booking` xuất hiện ở danh sách bên trái.
+
+#### Tạo user riêng cho ứng dụng
+
+1. Vào **User accounts** (tab trên cùng) > **Add user account**.
+2. Điền:
+   - **User name:** `hotel_app`
+   - **Host name:** `localhost`
+   - **Password / Re-type:** mật khẩu local của bạn
+3. Kéo xuống phần **Database for user account**, tích **Grant all privileges on database `hotel_booking`**.
+4. Nhấn **Go** để tạo.
+
+#### Chạy migrations
+
+1. Ở danh sách bên trái, click vào database **hotel_booking** để chọn.
+2. Chọn tab **Import** trên thanh menu.
+3. Nhấn **Choose File**, chọn file migration theo thứ tự:
+   - Lần 1: `database/migrations/V1__admin_revenue.sql`
+   - Lần 2: `database/migrations/V2__booking_room_assignments.sql`
+4. Nhấn **Import** sau mỗi file.
+5. Kiểm tra bảng mới xuất hiện ở danh sách bên trái sau khi import.
+
+> [!NOTE]
+> XAMPP mặc định không có mật khẩu cho user `root`. Khi tạo `hotel_app`, hãy đặt mật khẩu và dùng thông tin đó trong `db.properties`. Không dùng `root` không có mật khẩu cho kết nối ứng dụng.
 
 ## 4. Cấu hình kết nối và dịch vụ ngoài
 
@@ -173,7 +237,76 @@ http://localhost:8080/hotelBooking/
 
 Tomcat thường dùng cổng `8080`. Nếu cổng đã bị ứng dụng khác sử dụng, đổi cổng Connector trong `conf/server.xml` rồi khởi động lại. Dừng Tomcat foreground bằng `Ctrl+C`.
 
-## 7. Kiểm tra nhanh và xử lý lỗi
+## 7. Chạy ứng dụng trên Eclipse
+
+Eclipse (phiên bản **Eclipse IDE for Enterprise Java and Web Developers**) tích hợp sẵn Tomcat server, giúp deploy và debug dễ hơn so với chạy Tomcat thủ công.
+
+### Yêu cầu
+
+- Eclipse IDE for Enterprise Java and Web Developers (2023-06 trở lên khuyến nghị).
+- JDK 11 đã cài và cấu hình trong Eclipse.
+- Apache Tomcat 8.5 đã giải nén (ví dụ: `C:\tools\apache-tomcat-8.5.x`).
+- MySQL Server đang chạy và database `hotel_booking` đã được tạo (xem mục 3).
+- File `db.properties` đã được tạo (xem mục 2).
+
+### Bước 1: Import dự án vào Eclipse
+
+1. Mở Eclipse, chọn workspace (ví dụ `d:\WorkSpace\hotelBooking_WS`).
+2. Vào **File > Import > Maven > Existing Maven Projects**.
+3. Tại **Root Directory**, trỏ đến thư mục `com.hotelBooking` (nơi chứa `pom.xml`).
+4. Tích chọn project `com.hotelBooking` trong danh sách, nhấn **Finish**.
+5. Đợi Eclipse tải dependencies Maven (kiểm tra tiến trình ở thanh status bar phía dưới).
+
+### Bước 2: Thêm Tomcat Server vào Eclipse
+
+1. Mở **Window > Show View > Servers** (hoặc tab **Servers** ở phần dưới màn hình).
+2. Nếu chưa có server, nhấn link **No servers are available. Click this link to create a new server...**
+3. Chọn **Apache > Tomcat v8.5 Server**, nhấn **Next**.
+4. Tại **Tomcat installation directory**, trỏ đến thư mục Tomcat 8.5 (ví dụ `C:\tools\apache-tomcat-8.5.x`).
+5. Chọn **JRE** là JDK 11, nhấn **Finish**.
+
+### Bước 3: Cấu hình biến môi trường trong Eclipse (nếu cần)
+
+Nếu dùng biến môi trường thay cho `db.properties`, cần thêm vào cấu hình Tomcat trong Eclipse:
+
+1. Trong tab **Servers**, double-click vào server Tomcat vừa tạo.
+2. Chọn tab **Environment** (hoặc **Launch Configuration**).
+3. Nhấn **Add**, thêm từng biến:
+   - `HOTELBOOK_DB_USERNAME` = `hotel_app`
+   - `HOTELBOOK_DB_PASSWORD` = `mat_khau_cua_ban`
+4. Lưu và đóng editor server.
+
+> Nếu dùng file `db.properties` với thông tin đúng, bước này không cần thiết.
+
+### Bước 4: Deploy và chạy ứng dụng
+
+1. Trong tab **Servers**, chuột phải vào Tomcat server, chọn **Add and Remove...**.
+2. Chuyển `com.hotelBooking` từ **Available** sang **Configured**, nhấn **Finish**.
+3. Chuột phải vào Tomcat server, chọn **Start** (hoặc nhấn nút Start màu xanh).
+4. Theo dõi log trong tab **Console** ở Eclipse.
+5. Khi log báo deploy thành công, mở trình duyệt tại:
+
+```text
+http://localhost:8080/hotelBooking/
+```
+
+### Bước 5: Debug ứng dụng
+
+1. Chuột phải vào Tomcat server, chọn **Debug** thay vì **Start**.
+2. Đặt breakpoint trong code Java bằng cách double-click vào lề trái của dòng code.
+3. Thực hiện thao tác trên trình duyệt, Eclipse sẽ dừng tại breakpoint.
+
+### Xử lý lỗi thường gặp trong Eclipse
+
+| Lỗi | Nguyên nhân | Cách xử lý |
+|-----|-------------|------------|
+| `Project facets` mismatch | Phiên bản Java/Dynamic Web Module sai | Chuột phải project > **Properties > Project Facets**, đặt Java 11 và Dynamic Web Module 3.1 |
+| Build path lỗi | Thiếu dependency Maven | Chuột phải project > **Maven > Update Project** (Alt+F5) |
+| `db.properties not found` | File chưa được tạo | Thực hiện bước tạo file ở mục 2 |
+| Port 8080 bị chiếm | Ứng dụng khác dùng cổng này | Trong editor server, đổi port tại **Ports > HTTP/1.1** |
+| ClassNotFoundException MySQL driver | Thiếu connector JAR | Kiểm tra dependency `mysql-connector-j` trong `pom.xml` và chạy Maven Update |
+
+## 8. Kiểm tra nhanh và xử lý lỗi
 
 - **Không kết nối được MySQL:** kiểm tra dịch vụ MySQL, host/port trong JDBC URL, database `hotel_booking`, username/password và quyền user.
 - **Báo thiếu `db.properties`:** thực hiện bước tạo file local ở mục 2; không tạo file này trong Git.
@@ -182,7 +315,7 @@ Tomcat thường dùng cổng `8080`. Nếu cổng đã bị ứng dụng khác 
 - **Google OAuth/VNPay không hoạt động:** kiểm tra credentials, URL callback đã đăng ký và URL public nếu chạy sau proxy. Các tính năng này cần cấu hình dịch vụ tương ứng.
 - **Build không tìm thấy Maven/JDK:** mở terminal mới sau khi cài, kiểm tra `mvn -version` hiển thị JDK 11.
 
-## 8. Quy tắc cấu hình và dữ liệu
+## 9. Quy tắc cấu hình và dữ liệu
 
 - Không commit `db.properties`, `.env`, mật khẩu, API key, OAuth client secret, khóa VNPay hay credential SMTP.
 - Git theo dõi `db.properties.example` làm mẫu; file `db.properties` thật và cấu hình máy cá nhân đã được thêm vào `.gitignore`.
