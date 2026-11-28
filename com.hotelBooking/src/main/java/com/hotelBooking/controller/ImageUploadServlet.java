@@ -22,6 +22,7 @@ import com.hotelBooking.dao.HotelImageDAO;
 import com.hotelBooking.dao.RoomTypeDAO;
 import com.hotelBooking.dao.RoomTypeImageDAO;
 import com.hotelBooking.model.User;
+import com.hotelBooking.util.AppConfig;
 import com.hotelBooking.util.ValidationUtil;
 
 /**
@@ -60,8 +61,11 @@ public class ImageUploadServlet extends HttpServlet {
 
 	@Override
 	public void init() throws ServletException {
-		String base = System.getProperty("hotelbooking.upload.dir",
-				"D:\\WorkSpace\\hotelBooking_WS\\webcontent\\hotel-images");
+		String defaultDir = new File(System.getProperty("user.home"), "hotelbook-uploads").getAbsolutePath();
+		String legacyProp = System.getProperty("hotelbooking.upload.dir");
+		String base = (legacyProp != null && !legacyProp.trim().isEmpty())
+				? legacyProp.trim()
+				: AppConfig.get("HOTELBOOK_UPLOAD_DIR", defaultDir);
 		uploadBaseDir = new File(base);
 		if (!uploadBaseDir.exists()) {
 			uploadBaseDir.mkdirs();

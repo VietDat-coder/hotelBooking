@@ -187,6 +187,7 @@ Các tích hợp này không cần thiết để khởi động trang web cơ b�
 | `HOTELBOOK_SMTP_USERNAME` | Tài khoản SMTP | Tùy chọn theo nhà cung cấp |
 | `HOTELBOOK_SMTP_PASSWORD` | Mật khẩu SMTP | Không commit |
 | `HOTELBOOK_SMTP_FROM` | Địa chỉ gửi email | Tùy chọn theo nhà cung cấp |
+| `HOTELBOOK_UPLOAD_DIR` | Thư mục lưu ảnh upload | Mặc định `${user.home}/hotelbook-uploads` |
 
 Đặt các biến cho phiên PowerShell hiện tại giống ví dụ DB, ví dụ:
 
@@ -194,6 +195,31 @@ Các tích hợp này không cần thiết để khởi động trang web cơ b�
 $env:HOTELBOOK_VNPAY_TMN_CODE = "MA_MERCHANT_SANDBOX"
 $env:HOTELBOOK_VNPAY_HASH_SECRET = "KHOA_SANDBOX"
 ```
+
+### Thư mục lưu ảnh upload (`HOTELBOOK_UPLOAD_DIR`)
+
+Mặc định ứng dụng lưu ảnh phòng và khách sạn tại `${user.home}/hotelbook-uploads` (ví dụ `C:\Users\<TenUser>\hotelbook-uploads`) để chạy được trên mọi máy mà không phụ thuộc đường dẫn ổ đĩa.
+
+Nếu cả nhóm muốn lưu ảnh vào thư mục `webcontent/hotel-images` nằm trong thư mục dự án (đã được `.gitignore` bỏ qua, không đẩy ảnh lên Git):
+
+- **Khi chạy Tomcat bằng PowerShell** (đứng tại thư mục gốc repository):
+
+```powershell
+$env:HOTELBOOK_UPLOAD_DIR = "$PWD\webcontent\hotel-images"
+```
+
+- **Khi chạy trên Eclipse** (tự động nhận đúng thư mục trên mọi máy, không cần sửa tay ổ `C:`/`D:`):
+  1. Trong tab **Servers**, double-click vào server Tomcat -> bấm **Open launch configuration**.
+  2. Chuyển sang tab **Arguments**, tại ô **VM arguments** thêm vào cuối:
+
+```text
+-Dhotelbook.upload.dir="${workspace_loc}/webcontent/hotel-images"
+```
+
+  3. Nhấn **Apply** -> **OK** và **Restart** lại Tomcat.
+
+> [!NOTE]
+> Biến `${workspace_loc}` của Eclipse chỉ hoạt động khi Eclipse Workspace của bạn là thư mục gốc chứa `webcontent`. Nếu đặt workspace ở thư mục khác, hãy điền đường dẫn tuyệt đối tới `webcontent\hotel-images` trên máy bạn.
 
 Không dùng thông tin sandbox trong production. Sau reverse proxy, phải cấu hình URL callback public chính xác; không dựa vào URL nội bộ do request tự suy ra.
 
@@ -271,9 +297,10 @@ Nếu dùng biến môi trường thay cho `db.properties`, cần thêm vào c�
 
 1. Trong tab **Servers**, double-click vào server Tomcat vừa tạo.
 2. Chọn tab **Environment** (hoặc **Launch Configuration**).
-3. Nhấn **Add**, thêm từng biến:
+3. Nhấn **Add**, thêm từng biến (tùy nhu cầu):
    - `HOTELBOOK_DB_USERNAME` = `hotel_app`
    - `HOTELBOOK_DB_PASSWORD` = `mat_khau_cua_ban`
+   - `HOTELBOOK_UPLOAD_DIR` = `${workspace_loc}/webcontent/hotel-images` (nếu muốn lưu ảnh trong thư mục `webcontent/hotel-images` của workspace)
 4. Lưu và đóng editor server.
 
 > Nếu dùng file `db.properties` với thông tin đúng, bước này không cần thiết.
