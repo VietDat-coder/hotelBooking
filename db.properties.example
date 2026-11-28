@@ -4,6 +4,6 @@
 # 3. Khong commit file db.properties len Git (da duoc them vao .gitignore)
 
 db.driver=com.mysql.cj.jdbc.Driver
-db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false
+db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true
 db.username=hotel_app
 db.password=CHANGE_ME

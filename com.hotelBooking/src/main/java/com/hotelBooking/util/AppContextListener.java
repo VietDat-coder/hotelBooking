@@ -1,5 +1,9 @@
 package com.hotelBooking.util;
 
+import java.sql.Driver;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -13,6 +17,7 @@ import javax.servlet.annotation.WebListener;
 import com.hotelBooking.dao.BookingDAO;
 import com.hotelBooking.dao.NotificationDAO;
 import com.hotelBooking.model.Booking;
+import com.mysql.cj.jdbc.AbandonedConnectionCleanupThread;
 
 /**
  * AppContextListener – chạy khi Tomcat deploy ứng dụng. Dùng để test kết nối DB
@@ -92,6 +97,23 @@ public class AppContextListener implements ServletContextListener {
 		if (scheduler != null && !scheduler.isShutdown()) {
 			scheduler.shutdownNow();
 		}
+		cleanupJdbcDrivers();
 		LOGGER.info("=== Hotel Booking Application Stopped ===");
+	}
+
+	private void cleanupJdbcDrivers() {
+		ClassLoader cl = Thread.currentThread().getContextClassLoader();
+		Enumeration<Driver> drivers = DriverManager.getDrivers();
+		while (drivers.hasMoreElements()) {
+			Driver driver = drivers.nextElement();
+			if (driver.getClass().getClassLoader() == cl) {
+				try {
+					DriverManager.deregisterDriver(driver);
+				} catch (SQLException ex) {
+					LOGGER.warning("Khong the huy dang ky JDBC driver: " + ex.getMessage());
+				}
+			}
+		}
+		AbandonedConnectionCleanupThread.checkedShutdown();
 	}
 }

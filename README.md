@@ -32,7 +32,7 @@ File cấu hình thật `com.hotelBooking/src/main/resources/db.properties` đư
 ```powershell
 $config = ".\com.hotelBooking\src\main\resources\db.properties"
 if (-not (Test-Path $config)) {
-    Copy-Item ".\com.hotelBooking\config\db.properties.example" $config
+    Copy-Item ".\db.properties.example" $config
 }
 ```
 
@@ -42,12 +42,12 @@ Mở `db.properties`, đặt `db.username` và `db.password` theo tài khoản M
 
 ### Nội dung file mẫu (db.properties.example)
 
-Đây là nội dung file `com.hotelBooking/config/db.properties.example` để tham khảo:
+Đây là nội dung file `db.properties.example` ở thư mục gốc để tham khảo:
 
 ```properties
 # Copy file nay sang src/main/resources/db.properties va dien thong tin local.
 db.driver=com.mysql.cj.jdbc.Driver
-db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false
+db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true
 db.username=hotel_app
 db.password=CHANGE_ME
 ```
@@ -152,7 +152,7 @@ Trong file `com.hotelBooking/src/main/resources/db.properties`, cấu hình:
 
 ```properties
 db.driver=com.mysql.cj.jdbc.Driver
-db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false
+db.url=jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true
 db.username=hotel_app
 db.password=MAT_KHAU_MYSQL_LOCAL
 ```
@@ -163,7 +163,7 @@ Hoặc dùng environment variable trong PowerShell hiện tại (có thể bỏ 
 $env:HOTELBOOK_DB_USERNAME = "hotel_app"
 $env:HOTELBOOK_DB_PASSWORD = "MAT_KHAU_MYSQL_LOCAL"
 # Chỉ đặt URL nếu MySQL không dùng host/port/database mặc định:
-$env:HOTELBOOK_DB_URL = "jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false"
+$env:HOTELBOOK_DB_URL = "jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true"
 ```
 
 Cấu hình được đọc theo thứ tự: **Java system properties → environment variables → giá trị mặc định trong file cấu hình**. Ví dụ system property `-Dhotelbook.db.username=hotel_app` tương ứng với `HOTELBOOK_DB_USERNAME`.
@@ -321,5 +321,5 @@ http://localhost:8080/hotelBooking/
 - Git theo dõi `db.properties.example` làm mẫu; file `db.properties` thật và cấu hình máy cá nhân đã được thêm vào `.gitignore`.
 - Nếu `db.properties` đã được Git theo dõi từ trước, `.gitignore` không tự bỏ theo dõi file đó. Chỉ khi cần giữ file trên máy nhưng bỏ khỏi Git, chạy `git rm --cached -- com.hotelBooking/src/main/resources/db.properties`, rồi kiểm tra lại nội dung staged trước khi commit.
 - Nếu credential từng được lưu trong source/configuration, hãy thu hồi hoặc đổi credential tại nhà cung cấp; xóa khỏi Git không làm credential cũ hết hiệu lực.
-- Với production, dùng secret manager/environment variables, tài khoản DB riêng có quyền tối thiểu, HTTPS và cấu hình TLS database phù hợp. Không dùng cấu hình local `useSSL=false`.
+- Với production, dùng secret manager/environment variables, tài khoản DB riêng có quyền tối thiểu, HTTPS và cấu hình TLS database phù hợp. Không dùng cấu hình local `useSSL=false&allowPublicKeyRetrieval=true`.
 - `database/hotel_schema.sql` dùng cho cài mới trên database phát triển trống; migrations dùng để nâng cấp database đang có dữ liệu.
