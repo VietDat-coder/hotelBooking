@@ -1,0 +1,620 @@
+/* ── OWNER BOOKING WIZARD CSS ─────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+body {
+	font-family: 'Inter', sans-serif;
+	background: #f1f5f9;
+	color: #1e293b;
+}
+
+.obc-page {
+	min-height: calc(100vh - 70px);
+	padding: 2rem 1rem 4rem;
+}
+
+.obc-inner {
+	max-width: 780px;
+	margin: 0 auto;
+}
+
+/* breadcrumb */
+.obc-breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+	font-size: .82rem;
+	color: #64748b;
+	margin-bottom: 1.2rem;
+}
+
+.obc-breadcrumb a {
+	color: #003580;
+	text-decoration: none;
+}
+
+.obc-breadcrumb a:hover {
+	text-decoration: underline;
+}
+
+.sep {
+	font-size: .6rem;
+	color: #cbd5e1;
+}
+
+/* title */
+.obc-title {
+	font-size: 1.5rem;
+	font-weight: 700;
+	color: #0f172a;
+	margin-bottom: 1.6rem;
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+}
+
+.obc-title i {
+	color: #003580;
+}
+
+/* ── PROGRESS ───────────────────────────────────────────── */
+.obc-progress {
+	display: flex;
+	align-items: center;
+	margin-bottom: 2rem;
+}
+
+.obc-step {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: .2rem;
+}
+
+.obc-step-num {
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	background: #e2e8f0;
+	color: #94a3b8;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-weight: 700;
+	font-size: .85rem;
+	transition: all .25s;
+}
+
+.obc-step-lbl {
+	font-size: .7rem;
+	color: #94a3b8;
+	white-space: nowrap;
+	transition: color .25s;
+}
+
+.obc-step.active .obc-step-num {
+	background: #003580;
+	color: #fff;
+	box-shadow: 0 0 0 4px #dbeafe;
+}
+
+.obc-step.active .obc-step-lbl {
+	color: #003580;
+	font-weight: 600;
+}
+
+.obc-step.done .obc-step-num {
+	background: #16a34a;
+	color: #fff;
+}
+
+.obc-step.done .obc-step-lbl {
+	color: #16a34a;
+}
+
+.obc-step-line {
+	flex: 1;
+	height: 2px;
+	background: #e2e8f0;
+	margin: 0 6px;
+	margin-bottom: 18px;
+}
+
+/* ── CARD ───────────────────────────────────────────────── */
+.obc-card {
+	background: #fff;
+	border-radius: 16px;
+	padding: 1.6rem 1.8rem;
+	box-shadow: 0 2px 12px rgba(0, 0, 0, .07);
+	margin-bottom: 1rem;
+	animation: fadeIn .22s ease;
+}
+
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.obc-card__head {
+	font-size: 1rem;
+	font-weight: 700;
+	color: #003580;
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	padding-bottom: .9rem;
+	margin-bottom: 1.2rem;
+	border-bottom: 2px solid #eff6ff;
+}
+
+.obc-step-badge {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: #003580;
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: .8rem;
+	font-weight: 700;
+	flex-shrink: 0;
+}
+
+.hidden {
+	display: none !important;
+}
+
+/* ── FORM FIELDS ────────────────────────────────────────── */
+.obc-field {
+	display: flex;
+	flex-direction: column;
+	gap: .35rem;
+}
+
+.obc-field label {
+	font-size: .84rem;
+	font-weight: 600;
+	color: #374151;
+}
+
+.obc-field .req {
+	color: #ef4444;
+}
+
+.obc-field input,
+.obc-field select,
+.obc-field textarea {
+	border: 1.5px solid #d1d5db;
+	border-radius: 10px;
+	padding: .6rem .9rem;
+	font-size: .9rem;
+	font-family: inherit;
+	transition: border-color .2s, box-shadow .2s;
+	background: #f8fafc;
+}
+
+.obc-field input:focus,
+.obc-field select:focus,
+.obc-field textarea:focus {
+	outline: none;
+	border-color: #003580;
+	box-shadow: 0 0 0 3px #dbeafe;
+	background: #fff;
+}
+
+.obc-field textarea {
+	resize: vertical;
+	min-height: 70px;
+}
+
+.obc-select {
+	cursor: pointer;
+}
+
+.obc-grid2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 1rem;
+}
+
+.obc-span2 {
+	grid-column: span 2;
+}
+
+/* date info */
+.obc-date-info {
+	display: inline-block;
+	margin: .6rem 0;
+	padding: .35rem .8rem;
+	background: #dbeafe;
+	border-radius: 999px;
+	font-size: .82rem;
+	font-weight: 600;
+	color: #1d4ed8;
+}
+
+/* ── ROOM TYPES GRID ────────────────────────────────────── */
+.obc-rt-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+	gap: .9rem;
+	margin-bottom: .5rem;
+}
+
+.obc-rt-card {
+	border: 2px solid #e2e8f0;
+	border-radius: 14px;
+	padding: 1rem 1.1rem;
+	cursor: pointer;
+	transition: all .2s;
+	background: #fafafa;
+}
+
+.obc-rt-card:hover {
+	border-color: #93c5fd;
+	background: #f0f9ff;
+}
+
+.obc-rt-card.selected {
+	border-color: #003580;
+	background: #eff6ff;
+	box-shadow: 0 0 0 3px #bfdbfe;
+}
+
+.obc-rt-name {
+	font-weight: 700;
+	font-size: .95rem;
+	color: #0f172a;
+	margin-bottom: .35rem;
+}
+
+.obc-rt-price {
+	font-size: 1.1rem;
+	font-weight: 700;
+	color: #003580;
+	margin-bottom: .5rem;
+}
+
+.obc-rt-price span {
+	font-size: .75rem;
+	font-weight: 400;
+	color: #64748b;
+}
+
+.obc-rt-meta {
+	display: flex;
+	flex-direction: column;
+	gap: .2rem;
+	font-size: .78rem;
+	color: #6b7280;
+}
+
+.obc-rt-meta span {
+	display: flex;
+	align-items: center;
+	gap: .3rem;
+}
+
+.obc-rt-meta .avail {
+	color: #16a34a;
+	font-weight: 600;
+}
+
+/* loading / no room */
+.obc-loading {
+	color: #003580;
+	font-weight: 600;
+	padding: 2rem;
+	text-align: center;
+	font-size: .95rem;
+}
+
+.obc-no-room {
+	color: #ef4444;
+	font-weight: 600;
+	padding: 1.5rem;
+	text-align: center;
+	font-size: .9rem;
+}
+
+/* ── QTY CONTROL ────────────────────────────────────────── */
+.obc-qty-row {
+	display: flex;
+	align-items: center;
+	gap: .8rem;
+}
+
+.obc-qty-btn {
+	width: 36px;
+	height: 36px;
+	border-radius: 50%;
+	border: 2px solid #d1d5db;
+	background: #f8fafc;
+	font-size: 1.1rem;
+	font-weight: 700;
+	cursor: pointer;
+	color: #374151;
+	transition: all .15s;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.obc-qty-btn:hover {
+	border-color: #003580;
+	color: #003580;
+	background: #eff6ff;
+}
+
+.obc-qty-val {
+	font-size: 1.3rem;
+	font-weight: 700;
+	color: #003580;
+	min-width: 28px;
+	text-align: center;
+}
+
+/* ── SPECIFIC ROOMS GRID ────────────────────────────────── */
+.obc-rooms-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	margin-top: .4rem;
+}
+
+.obc-room-chip {
+	padding: .35rem .75rem;
+	border-radius: 8px;
+	border: 1.5px solid #d1d5db;
+	background: #f8fafc;
+	font-size: .82rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all .15s;
+	color: #374151;
+}
+
+.obc-room-chip:hover {
+	border-color: #93c5fd;
+	background: #f0f9ff;
+}
+
+.obc-room-chip.selected {
+	border-color: #003580;
+	background: #003580;
+	color: #fff;
+}
+
+.obc-hint {
+	margin-top: .4rem;
+	font-size: .8rem;
+	font-weight: 500;
+}
+
+/* ── PAYMENT OPTIONS ────────────────────────────────────── */
+.obc-pay-grid {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: .8rem;
+	margin-bottom: 1.4rem;
+}
+
+.obc-pay-opt {
+	border: 2px solid #e2e8f0;
+	border-radius: 14px;
+	padding: 1rem .8rem;
+	cursor: pointer;
+	text-align: center;
+	transition: all .2s;
+	background: #fafafa;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: .4rem;
+}
+
+.obc-pay-opt input {
+	display: none;
+}
+
+.obc-pay-opt:hover {
+	border-color: #93c5fd;
+	background: #f0f9ff;
+}
+
+.obc-pay-opt.selected {
+	border-color: #003580;
+	background: #eff6ff;
+	box-shadow: 0 0 0 3px #bfdbfe;
+}
+
+.obc-pay-name {
+	font-weight: 700;
+	font-size: .88rem;
+	color: #1e293b;
+}
+
+.obc-pay-sub {
+	font-size: .73rem;
+	color: #6b7280;
+}
+
+/* ── SUMMARY ────────────────────────────────────────────── */
+.obc-summary {
+	background: #f8fafc;
+	border: 1.5px solid #e2e8f0;
+	border-radius: 12px;
+	padding: 1rem 1.2rem;
+	margin-bottom: 1rem;
+}
+
+.obc-sum-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: .45rem 0;
+	border-bottom: 1px solid #f1f5f9;
+	font-size: .88rem;
+}
+
+.obc-sum-row span:first-child {
+	color: #64748b;
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+}
+
+.obc-sum-row span:last-child {
+	font-weight: 600;
+	color: #1e293b;
+}
+
+.obc-sum-total {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: .7rem 0 0;
+	font-size: 1rem;
+	font-weight: 700;
+}
+
+.obc-sum-total span:first-child {
+	color: #374151;
+	display: flex;
+	align-items: center;
+	gap: .4rem;
+}
+
+.obc-sum-total span:last-child {
+	color: #003580;
+	font-size: 1.15rem;
+}
+
+/* ── NAV BUTTONS ────────────────────────────────────────── */
+.obc-nav-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 1.4rem;
+}
+
+.obc-btn-next {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .65rem 1.4rem;
+	border-radius: 10px;
+	border: none;
+	cursor: pointer;
+	background: linear-gradient(135deg, #003580, #0057b8);
+	color: #fff;
+	font-size: .92rem;
+	font-weight: 600;
+	transition: all .2s;
+}
+
+.obc-btn-next:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(0, 53, 128, .3);
+}
+
+.obc-btn-back {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .65rem 1.2rem;
+	border-radius: 10px;
+	border: 1.5px solid #d1d5db;
+	background: #fff;
+	color: #374151;
+	font-size: .92rem;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all .2s;
+}
+
+.obc-btn-back:hover {
+	border-color: #003580;
+	color: #003580;
+}
+
+.obc-btn-submit {
+	display: inline-flex;
+	align-items: center;
+	gap: .5rem;
+	padding: .75rem 1.8rem;
+	border-radius: 12px;
+	border: none;
+	cursor: pointer;
+	background: linear-gradient(135deg, #16a34a, #22c55e);
+	color: #fff;
+	font-size: 1rem;
+	font-weight: 700;
+	transition: all .2s;
+	box-shadow: 0 4px 12px rgba(22, 163, 74, .3);
+}
+
+.obc-btn-submit:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 18px rgba(22, 163, 74, .4);
+}
+
+/* ── ALERT ──────────────────────────────────────────────── */
+.obc-alert {
+	border-radius: 10px;
+	padding: .8rem 1rem;
+	margin-bottom: 1.2rem;
+	font-size: .88rem;
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+.obc-alert--danger {
+	background: #fef2f2;
+	border: 1.5px solid #fca5a5;
+	color: #dc2626;
+}
+
+/* ── RESPONSIVE ─────────────────────────────────────────── */
+@media (max-width: 600px) {
+	.obc-grid2 {
+		grid-template-columns: 1fr;
+	}
+
+	.obc-span2 {
+		grid-column: span 1;
+	}
+
+	.obc-pay-grid {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.obc-rt-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.obc-step-lbl {
+		display: none;
+	}
+
+	.obc-inner {
+		padding: 0 .2rem;
+	}
+}

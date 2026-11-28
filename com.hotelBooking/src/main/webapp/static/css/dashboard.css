@@ -1,0 +1,401 @@
+/* ── Page layout ── */
+.od-page {
+	padding: 2rem 1rem 4rem;
+}
+
+.od-inner {
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+/* ── Page header ── */
+.od-header {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-bottom: 2rem;
+	flex-wrap: wrap;
+}
+
+.od-header__avatar {
+	width: 56px;
+	height: 56px;
+	border-radius: 50%;
+	background: linear-gradient(135deg, #059669, #10b981);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.5rem;
+	font-weight: 800;
+	color: #fff;
+	flex-shrink: 0;
+}
+
+.od-header__title {
+	font-size: 1.5rem;
+	font-weight: 800;
+	color: #1f2937;
+	margin: 0;
+}
+
+.od-header__sub {
+	font-size: .85rem;
+	color: #6b7280;
+	margin: 0;
+}
+
+/* ── Stat cards ── */
+.od-stats {
+	display: grid;
+	grid-template-columns: repeat(4, 1fr);
+	gap: 1rem;
+	margin-bottom: 2rem;
+}
+
+.od-stat {
+	background: #fff;
+	border-radius: 14px;
+	padding: 1.25rem 1.5rem;
+	border: 1px solid #e5e7eb;
+	box-shadow: 0 1px 6px rgba(0, 0, 0, .04);
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+}
+
+.od-stat__icon {
+	width: 44px;
+	height: 44px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.1rem;
+	flex-shrink: 0;
+}
+
+.od-stat__icon--blue {
+	background: #dbeafe;
+	color: #2563eb;
+}
+
+.od-stat__icon--yellow {
+	background: #fef9c3;
+	color: #d97706;
+}
+
+.od-stat__icon--green {
+	background: #dcfce7;
+	color: #16a34a;
+}
+
+.od-stat__icon--purple {
+	background: #ede9fe;
+	color: #7c3aed;
+}
+
+.od-stat__val {
+	font-size: 1.5rem;
+	font-weight: 800;
+	color: #1f2937;
+	line-height: 1;
+}
+
+.od-stat__label {
+	font-size: .78rem;
+	color: #6b7280;
+	margin-top: .2rem;
+}
+
+/* ── Section card ── */
+.od-card {
+	background: #fff;
+	border-radius: 14px;
+	border: 1px solid #e5e7eb;
+	box-shadow: 0 1px 6px rgba(0, 0, 0, .04);
+	overflow: hidden;
+	margin-bottom: 1.5rem;
+}
+
+.od-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: .9rem 1.25rem;
+	border-bottom: 1px solid #f3f4f6;
+	font-weight: 700;
+	font-size: .9rem;
+	color: #1f2937;
+}
+
+.od-card__header i {
+	color: #10b981;
+	margin-right: .4rem;
+}
+
+.od-card__body {
+	padding: 1.25rem;
+}
+
+/* ── Hotel table ── */
+.od-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: .85rem;
+}
+
+.od-table th {
+	padding: .65rem 1rem;
+	text-align: left;
+	font-size: .75rem;
+	font-weight: 700;
+	color: #6b7280;
+	text-transform: uppercase;
+	border-bottom: 2px solid #f3f4f6;
+}
+
+.od-table td {
+	padding: .7rem 1rem;
+	border-bottom: 1px solid #f9fafb;
+	vertical-align: middle;
+}
+
+.od-table tr:last-child td {
+	border-bottom: none;
+}
+
+.od-table tr:hover td {
+	background: #f8fafc;
+}
+
+/* ── Room status bars ── */
+.rs-wrap {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+	gap: .75rem;
+}
+
+.rs-item {
+	background: #f8fafc;
+	border-radius: 10px;
+	border: 1px solid #e5e7eb;
+	padding: .85rem 1rem;
+}
+
+.rs-name {
+	font-weight: 700;
+	font-size: .85rem;
+	color: #1f2937;
+}
+
+.rs-hotel {
+	font-size: .75rem;
+	color: #6b7280;
+	margin-bottom: .5rem;
+}
+
+.rs-bar {
+	height: 8px;
+	border-radius: 4px;
+	background: #e5e7eb;
+	overflow: hidden;
+	margin: .5rem 0;
+}
+
+.rs-bar__fill {
+	height: 100%;
+	border-radius: 4px;
+	transition: width .4s;
+}
+
+.rs-nums {
+	display: flex;
+	justify-content: space-between;
+	font-size: .75rem;
+	color: #6b7280;
+}
+
+.rs-nums span {
+	font-weight: 700;
+}
+
+/* badge */
+.od-badge {
+	display: inline-block;
+	padding: .2rem .65rem;
+	border-radius: 20px;
+	font-size: .73rem;
+	font-weight: 700;
+}
+
+.od-badge--active {
+	background: #dcfce7;
+	color: #16a34a;
+}
+
+.od-badge--pending {
+	background: #fef9c3;
+	color: #b45309;
+}
+
+.od-badge--suspended {
+	background: #fee2e2;
+	color: #dc2626;
+}
+
+/* Alert */
+.od-alert {
+	padding: .8rem 1.25rem;
+	border-radius: 10px;
+	font-size: .88rem;
+	margin-bottom: 1.25rem;
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+}
+
+.od-alert--warn {
+	background: #fef9c3;
+	border: 1px solid #fde68a;
+	color: #92400e;
+}
+
+/* Pending booking quick-actions */
+.od-pending-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 12px 1.25rem;
+	border-bottom: 1px solid #f3f4f6;
+	flex-wrap: wrap;
+}
+
+.od-pending-row:last-child {
+	border-bottom: none;
+}
+
+.od-pending-info {
+	flex: 1;
+	min-width: 200px;
+}
+
+.od-pending-info .p-hotel {
+	font-weight: 700;
+	font-size: .88rem;
+	color: #1f2937;
+}
+
+.od-pending-info .p-detail {
+	font-size: .78rem;
+	color: #6b7280;
+	margin-top: 2px;
+}
+
+.od-pending-actions {
+	display: flex;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.btn-confirm-quick {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 6px 14px;
+	border-radius: 8px;
+	font-size: .82rem;
+	font-weight: 700;
+	background: #16a34a;
+	color: #fff;
+	border: none;
+	cursor: pointer;
+	transition: background .15s;
+}
+
+.btn-confirm-quick:hover {
+	background: #15803d;
+}
+
+.btn-reject-quick {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 6px 14px;
+	border-radius: 8px;
+	font-size: .82rem;
+	font-weight: 700;
+	background: #fff;
+	color: #dc2626;
+	border: 1.5px solid #fca5a5;
+	cursor: pointer;
+	transition: all .15s;
+}
+
+.btn-reject-quick:hover {
+	background: #fee2e2;
+	border-color: #dc2626;
+}
+
+@media (max-width :900px) {
+	.od-stats {
+		grid-template-columns: repeat(2, 1fr);
+	}
+}
+
+@media (max-width :560px) {
+	.od-stats {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ── New Layout additions ── */
+.od-grid-2 {
+	display: grid;
+	grid-template-columns: 2fr 1fr;
+	gap: 1.5rem;
+}
+
+@media (max-width: 992px) {
+	.od-grid-2 {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ── Buttons used in Dashboard tables ── */
+.sp-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	padding: .5rem 1rem;
+	border-radius: 8px;
+	font-size: .85rem;
+	font-weight: 600;
+	cursor: pointer;
+	text-decoration: none;
+	border: none;
+	transition: all .2s;
+}
+
+.sp-btn--sm {
+	padding: .35rem .75rem;
+	font-size: .75rem;
+}
+
+.sp-btn--primary {
+	background: #003580;
+	color: #fff;
+}
+
+.sp-btn--primary:hover {
+	background: #002255;
+}
+
+.sp-btn--outline {
+	background: transparent;
+	border: 1.5px solid #003580;
+	color: #003580;
+}
+
+.sp-btn--outline:hover {
+	background: #f0f4f8;
+}

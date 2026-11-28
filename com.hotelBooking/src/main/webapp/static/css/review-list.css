@@ -1,0 +1,376 @@
+        .rv-page {
+        	padding: 2rem 1rem 4rem;
+        }
+
+        .rv-inner {
+        	max-width: 900px;
+        	margin: 0 auto;
+        }
+
+        /* Topbar */
+        .rv-topbar {
+        	display: flex;
+        	align-items: center;
+        	justify-content: space-between;
+        	margin-bottom: 1.5rem;
+        	flex-wrap: wrap;
+        	gap: .75rem;
+        }
+
+        .rv-title {
+        	font-size: 1.4rem;
+        	font-weight: 800;
+        	color: #1f2937;
+        	margin: 0;
+        	display: flex;
+        	align-items: center;
+        	gap: .5rem;
+        }
+
+        /* Hotel selector */
+        .rv-hotel-select {
+        	border: 1.5px solid #d1d5db;
+        	border-radius: 10px;
+        	padding: .5rem .9rem;
+        	font-size: .88rem;
+        	background: #fff;
+        	cursor: pointer;
+        	color: #1f2937;
+        	font-weight: 600;
+        }
+
+        /* Alert */
+        .rv-alert {
+        	border-radius: 10px;
+        	padding: .8rem 1rem;
+        	font-size: .88rem;
+        	margin-bottom: 1.25rem;
+        	display: flex;
+        	align-items: center;
+        	gap: .5rem;
+        }
+
+        .rv-alert--success {
+        	background: #dcfce7;
+        	border: 1px solid #86efac;
+        	color: #166534;
+        }
+
+        .rv-alert--danger {
+        	background: #fee2e2;
+        	border: 1px solid #fca5a5;
+        	color: #991b1b;
+        }
+
+        /* Summary stats */
+        .rv-summary {
+        	background: linear-gradient(135deg, #003580 0%, #0057b8 100%);
+        	border-radius: 16px;
+        	padding: 1.5rem 1.75rem;
+        	margin-bottom: 1.75rem;
+        	display: flex;
+        	gap: 2rem;
+        	align-items: center;
+        	color: #fff;
+        	flex-wrap: wrap;
+        }
+
+        .rv-summary__avg {
+        	font-size: 3.5rem;
+        	font-weight: 900;
+        	line-height: 1;
+        }
+
+        .rv-summary__stars {
+        	color: #fbbf24;
+        	font-size: 1.5rem;
+        	letter-spacing: 2px;
+        }
+
+        .rv-summary__count {
+        	font-size: .88rem;
+        	opacity: .8;
+        	margin-top: .3rem;
+        }
+
+        .rv-summary__bars {
+        	flex: 1;
+        	min-width: 200px;
+        }
+
+        .rv-bar-row {
+        	display: flex;
+        	align-items: center;
+        	gap: .6rem;
+        	margin-bottom: .4rem;
+        }
+
+        .rv-bar-label {
+        	font-size: .78rem;
+        	opacity: .85;
+        	min-width: 24px;
+        	text-align: right;
+        }
+
+        .rv-bar-track {
+        	flex: 1;
+        	background: rgba(255, 255, 255, .25);
+        	border-radius: 20px;
+        	height: 8px;
+        }
+
+        .rv-bar-fill {
+        	height: 100%;
+        	border-radius: 20px;
+        	background: #fbbf24;
+        	transition: width .5s;
+        }
+
+        .rv-bar-pct {
+        	font-size: .72rem;
+        	opacity: .7;
+        	min-width: 30px;
+        }
+
+        /* Review card */
+        .rv-card {
+        	background: #fff;
+        	border-radius: 16px;
+        	border: 1.5px solid #e5e7eb;
+        	box-shadow: 0 2px 12px rgba(0, 0, 0, .05);
+        	padding: 1.25rem 1.5rem;
+        	margin-bottom: 1rem;
+        	transition: box-shadow .2s;
+        }
+
+        .rv-card:hover {
+        	box-shadow: 0 6px 24px rgba(0, 0, 0, .09);
+        }
+
+        /* Card header */
+        .rv-card__head {
+        	display: flex;
+        	justify-content: space-between;
+        	align-items: flex-start;
+        	gap: 1rem;
+        	flex-wrap: wrap;
+        }
+
+        .rv-card__customer {
+        	display: flex;
+        	align-items: center;
+        	gap: .75rem;
+        }
+
+        .rv-card__avatar {
+        	width: 42px;
+        	height: 42px;
+        	border-radius: 50%;
+        	background: linear-gradient(135deg, #003580, #0057b8);
+        	color: #fff;
+        	display: flex;
+        	align-items: center;
+        	justify-content: center;
+        	font-weight: 800;
+        	font-size: 1rem;
+        	flex-shrink: 0;
+        }
+
+        .rv-card__name {
+        	font-weight: 700;
+        	font-size: .95rem;
+        	color: #1f2937;
+        }
+
+        .rv-card__room {
+        	font-size: .75rem;
+        	color: #6b7280;
+        	margin-top: 2px;
+        }
+
+        .rv-card__meta {
+        	display: flex;
+        	flex-direction: column;
+        	align-items: flex-end;
+        	gap: .2rem;
+        }
+
+        .rv-stars {
+        	color: #f59e0b;
+        	font-size: .95rem;
+        	letter-spacing: 1px;
+        }
+
+        .rv-stars--empty {
+        	color: #d1d5db;
+        }
+
+        .rv-card__date {
+        	font-size: .75rem;
+        	color: #9ca3af;
+        }
+
+        /* Rating badge */
+        .rv-rating-badge {
+        	display: inline-block;
+        	padding: .25rem .75rem;
+        	border-radius: 20px;
+        	font-size: .75rem;
+        	font-weight: 700;
+        }
+
+        .rv-rating-badge--5 {
+        	background: #dcfce7;
+        	color: #166534;
+        }
+
+        .rv-rating-badge--4 {
+        	background: #d1fae5;
+        	color: #065f46;
+        }
+
+        .rv-rating-badge--3 {
+        	background: #fef9c3;
+        	color: #854d0e;
+        }
+
+        .rv-rating-badge--2 {
+        	background: #ffedd5;
+        	color: #9a3412;
+        }
+
+        .rv-rating-badge--1 {
+        	background: #fee2e2;
+        	color: #991b1b;
+        }
+
+        /* Comment */
+        .rv-card__comment {
+        	margin: 1rem 0 0;
+        	font-size: .9rem;
+        	color: #374151;
+        	line-height: 1.6;
+        }
+
+        /* Owner reply */
+        .rv-card__reply {
+        	background: #f0f9ff;
+        	border-left: 3px solid #0284c7;
+        	border-radius: 0 10px 10px 0;
+        	padding: .85rem 1.1rem;
+        	margin-top: 1rem;
+        }
+
+        .rv-card__reply-header {
+        	display: flex;
+        	align-items: center;
+        	gap: .5rem;
+        	font-size: .82rem;
+        	font-weight: 700;
+        	color: #0369a1;
+        	margin-bottom: .4rem;
+        }
+
+        .rv-card__reply-text {
+        	font-size: .87rem;
+        	color: #374151;
+        	line-height: 1.55;
+        }
+
+        /* Reply form */
+        .rv-reply-form {
+        	margin-top: 1rem;
+        }
+
+        .rv-reply-form__label {
+        	font-size: .8rem;
+        	font-weight: 600;
+        	color: #374151;
+        	margin-bottom: .4rem;
+        	display: block;
+        }
+
+        .rv-reply-form__input {
+        	width: 100%;
+        	border: 1.5px solid #d1d5db;
+        	border-radius: 10px;
+        	padding: .6rem .9rem;
+        	font-size: .87rem;
+        	resize: vertical;
+        	min-height: 70px;
+        	transition: border-color .2s;
+        }
+
+        .rv-reply-form__input:focus {
+        	outline: none;
+        	border-color: #003580;
+        	box-shadow: 0 0 0 3px rgba(0, 53, 128, .1);
+        }
+
+        .rv-reply-form__submit {
+        	margin-top: .6rem;
+        	display: inline-flex;
+        	align-items: center;
+        	gap: .4rem;
+        	padding: .55rem 1.1rem;
+        	background: #003580;
+        	color: #fff;
+        	border: none;
+        	border-radius: 8px;
+        	font-size: .85rem;
+        	font-weight: 700;
+        	cursor: pointer;
+        	transition: all .2s;
+        }
+
+        .rv-reply-form__submit:hover {
+        	background: #0057b8;
+        	transform: translateY(-1px);
+        }
+
+        /* Pagination */
+        .rv-pagination {
+        	display: flex;
+        	justify-content: center;
+        	gap: .5rem;
+        	margin-top: 2rem;
+        	flex-wrap: wrap;
+        }
+
+        .rv-page-btn {
+        	padding: .45rem .9rem;
+        	border-radius: 8px;
+        	font-size: .85rem;
+        	font-weight: 600;
+        	text-decoration: none;
+        	border: 1.5px solid #e5e7eb;
+        	background: #fff;
+        	color: #374151;
+        	transition: all .18s;
+        }
+
+        .rv-page-btn:hover {
+        	border-color: #003580;
+        	color: #003580;
+        }
+
+        .rv-page-btn--active {
+        	background: #003580;
+        	color: #fff;
+        	border-color: #003580;
+        }
+
+        /* Empty */
+        .rv-empty {
+        	text-align: center;
+        	padding: 4rem 2rem;
+        	color: #9ca3af;
+        	border: 2px dashed #e5e7eb;
+        	border-radius: 16px;
+        }
+
+        .rv-empty i {
+        	font-size: 3rem;
+        	display: block;
+        	margin-bottom: 1rem;
+        }

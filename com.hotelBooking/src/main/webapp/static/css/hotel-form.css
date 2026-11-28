@@ -1,0 +1,196 @@
+        .hf-page {
+        	padding: 2rem 1rem 4rem;
+        }
+
+        .hf-inner {
+        	max-width: 780px;
+        	margin: 0 auto;
+        }
+
+        .hf-card {
+        	background: #fff;
+        	border-radius: 16px;
+        	border: 1px solid #e5e7eb;
+        	box-shadow: 0 2px 12px rgba(0, 0, 0, .06);
+        	overflow: hidden;
+        	margin-bottom: 1.5rem;
+        }
+
+        .hf-card__header {
+        	display: flex;
+        	align-items: center;
+        	gap: .6rem;
+        	padding: 1rem 1.5rem;
+        	border-bottom: 1px solid #f3f4f6;
+        	font-weight: 700;
+        	font-size: .95rem;
+        	color: #1f2937;
+        }
+
+        .hf-card__header i {
+        	color: #3b82f6;
+        }
+
+        .hf-card__body {
+        	padding: 1.5rem;
+        }
+
+        .hf-grid {
+        	display: grid;
+        	grid-template-columns: 1fr 1fr;
+        	gap: 1rem;
+        }
+
+        .hf-field {
+        	display: flex;
+        	flex-direction: column;
+        	gap: .35rem;
+        }
+
+        .hf-field--full {
+        	grid-column: 1/-1;
+        }
+
+        .hf-label {
+        	font-size: .8rem;
+        	font-weight: 600;
+        	color: #6b7280;
+        	text-transform: uppercase;
+        }
+
+        .hf-input {
+        	padding: .65rem .9rem;
+        	border: 1.5px solid #e5e7eb;
+        	border-radius: 8px;
+        	font-size: .9rem;
+        	color: #1f2937;
+        	transition: border-color .2s;
+        	background: #f9fafb;
+        }
+
+        .hf-input:focus {
+        	outline: none;
+        	border-color: #3b82f6;
+        	background: #fff;
+        }
+
+        .hf-input[readonly] {
+        	background: #f3f4f6;
+        	color: #9ca3af;
+        }
+
+        textarea.hf-input {
+        	resize: vertical;
+        	min-height: 90px;
+        }
+
+        .hf-radio-group {
+        	display: flex;
+        	gap: .75rem;
+        	flex-wrap: wrap;
+        }
+
+        .hf-radio-label {
+        	display: flex;
+        	align-items: center;
+        	gap: .35rem;
+        	padding: .45rem .9rem;
+        	border: 1.5px solid #e5e7eb;
+        	border-radius: 8px;
+        	cursor: pointer;
+        	font-size: .9rem;
+        	transition: all .15s;
+        }
+
+        .hf-radio-label input {
+        	display: none;
+        }
+
+        .hf-radio-label.checked,
+        .hf-radio-label:has(input:checked) {
+        	border-color: #3b82f6;
+        	background: #eff6ff;
+        	color: #2563eb;
+        	font-weight: 700;
+        }
+
+        .hf-check-wrap {
+        	display: flex;
+        	align-items: center;
+        	gap: .5rem;
+        }
+
+        .hf-check-wrap input[type=checkbox] {
+        	width: 16px;
+        	height: 16px;
+        	accent-color: #3b82f6;
+        }
+
+        /* Google Map */
+        #mapPreview {
+        	width: 100%;
+        	height: 280px;
+        	border-radius: 10px;
+        	border: 1px solid #e5e7eb;
+        	margin-top: .75rem;
+        	background: #f3f4f6;
+        	display: none;
+        }
+
+        #mapMsg {
+        	font-size: .82rem;
+        	color: #6b7280;
+        	margin-top: .4rem;
+        }
+
+        /* Actions */
+        .hf-actions {
+        	display: flex;
+        	gap: .75rem;
+        	justify-content: flex-end;
+        	padding-top: .5rem;
+        }
+
+        .hf-btn-submit {
+        	display: inline-flex;
+        	align-items: center;
+        	gap: .5rem;
+        	padding: .7rem 1.6rem;
+        	background: #0d6efd;
+        	color: #fff;
+        	border: none;
+        	border-radius: 8px;
+        	font-weight: 700;
+        	font-size: .9rem;
+        	cursor: pointer;
+        	transition: background .2s;
+        }
+
+        .hf-btn-submit:hover {
+        	background: #0b5ed7;
+        }
+
+        .hf-btn-cancel {
+        	display: inline-flex;
+        	align-items: center;
+        	gap: .5rem;
+        	padding: .7rem 1.2rem;
+        	background: #f3f4f6;
+        	color: #374151;
+        	border: 1px solid #e5e7eb;
+        	border-radius: 8px;
+        	font-weight: 600;
+        	font-size: .9rem;
+        	text-decoration: none;
+        	transition: background .2s;
+        }
+
+        .hf-btn-cancel:hover {
+        	background: #e5e7eb;
+        }
+
+        @media (max-width:600px) {
+        	.hf-grid {
+        		grid-template-columns: 1fr;
+        	}
+        }

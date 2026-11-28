@@ -1,0 +1,730 @@
+/* ═══════════════════════════════════════════════════════════
+   supply-manage.css – Quản lý vật tư (Owner)
+   ═══════════════════════════════════════════════════════════ */
+
+.sp-page {
+	background: #f0f4f8;
+	min-height: calc(100vh - 72px);
+	padding: 28px 0 60px;
+}
+
+.sp-container {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 20px;
+}
+
+/* ── Header ─────────────────────────────────────────────── */
+.sp-page-header {
+	margin-bottom: 24px;
+}
+
+.sp-breadcrumb {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: .82rem;
+	color: #6b7280;
+	margin-bottom: 8px;
+}
+
+.sp-breadcrumb a {
+	color: #003580;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.sp-breadcrumb a:hover {
+	text-decoration: underline;
+}
+
+.sp-bc-sep {
+	font-size: .65rem;
+}
+
+.sp-page-title {
+	font-size: 1.4rem;
+	font-weight: 800;
+	color: #0f172a;
+	margin: 0;
+}
+
+.sp-page-title i {
+	color: #003580;
+	margin-right: 8px;
+}
+
+.sp-step-title {
+	font-size: 1rem;
+	font-weight: 700;
+	color: #374151;
+	margin-bottom: 16px;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.sp-step-title i {
+	color: #003580;
+	font-size: 1.1rem;
+}
+
+/* ── Alerts ─────────────────────────────────────────────── */
+.sp-alert {
+	padding: 12px 16px;
+	border-radius: 10px;
+	font-size: .9rem;
+	font-weight: 600;
+	margin-bottom: 18px;
+}
+
+.sp-alert--success {
+	background: #dcfce7;
+	color: #15803d;
+	border: 1px solid #86efac;
+}
+
+.sp-alert--danger {
+	background: #fee2e2;
+	color: #dc2626;
+	border: 1px solid #fca5a5;
+}
+
+/* ── Hotel Grid ──────────────────────────────────────────── */
+.sp-hotel-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.sp-hotel-card {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	background: #fff;
+	border: 1.5px solid #e2e8f0;
+	border-radius: 14px;
+	padding: 16px 20px;
+	text-decoration: none;
+	color: inherit;
+	transition: all .2s;
+	cursor: pointer;
+}
+
+.sp-hotel-card:hover {
+	border-color: #003580;
+	box-shadow: 0 4px 16px rgba(0, 53, 128, .1);
+	transform: translateY(-2px);
+}
+
+.sp-hotel-card__icon {
+	width: 48px;
+	height: 48px;
+	background: #eff6ff;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #003580;
+	font-size: 1.3rem;
+	flex-shrink: 0;
+}
+
+.sp-hotel-card__info {
+	flex: 1;
+}
+
+.sp-hotel-card__name {
+	font-weight: 700;
+	color: #0f172a;
+	font-size: 1rem;
+	margin-bottom: 4px;
+}
+
+.sp-hotel-card__addr {
+	font-size: .8rem;
+	color: #6b7280;
+}
+
+.sp-hotel-card__addr i {
+	color: #003580;
+}
+
+.sp-hotel-card__arrow {
+	color: #94a3b8;
+	font-size: 1rem;
+}
+
+/* ── Room Grid ───────────────────────────────────────────── */
+.sp-room-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 14px;
+}
+
+.sp-room-card {
+	background: #fff;
+	border: 1.5px solid #e2e8f0;
+	border-radius: 14px;
+	overflow: hidden;
+	text-decoration: none;
+	color: inherit;
+	transition: all .2s;
+}
+
+.sp-room-card:hover {
+	border-color: #003580;
+	box-shadow: 0 6px 24px rgba(0, 53, 128, .12);
+	transform: translateY(-3px);
+}
+
+.sp-room-card__img {
+	height: 120px;
+	background: #f1f5f9;
+	overflow: hidden;
+}
+
+.sp-room-card__img img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.sp-room-card__img-ph {
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #94a3b8;
+	font-size: 2.5rem;
+}
+
+.sp-room-card__info {
+	padding: 12px 14px 8px;
+}
+
+.sp-room-card__name {
+	font-weight: 700;
+	color: #0f172a;
+	margin-bottom: 6px;
+}
+
+.sp-room-card__meta {
+	display: flex;
+	gap: 10px;
+	font-size: .78rem;
+	color: #6b7280;
+}
+
+.sp-room-card__action {
+	padding: 10px 14px;
+	background: #f8fafc;
+	border-top: 1px solid #f1f5f9;
+	font-size: .82rem;
+	font-weight: 600;
+	color: #003580;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* ── Supply Layout ───────────────────────────────────────── */
+.sp-supply-layout {
+	display: flex;
+	flex-direction: column;
+	gap: 20px;
+}
+
+/* ── Room Info Bar ───────────────────────────────────────── */
+.sp-room-info-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	background: #fff;
+	border-radius: 12px;
+	padding: 14px 20px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+}
+
+.sp-room-info-bar__main {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.sp-room-info-bar__main i {
+	font-size: 1.4rem;
+	color: #003580;
+}
+
+.sp-room-info-bar__name {
+	font-weight: 700;
+	color: #0f172a;
+	font-size: 1rem;
+}
+
+.sp-room-info-bar__hotel {
+	font-size: .8rem;
+	color: #6b7280;
+}
+
+/* ── Content ─────────────────────────────────────────────── */
+.sp-content {
+	display: grid;
+	grid-template-columns: 1fr 2fr;
+	gap: 20px;
+}
+
+@media (max-width: 768px) {
+	.sp-content {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ── Add Card ────────────────────────────────────────────── */
+.sp-add-card {
+	background: #fff;
+	border-radius: 14px;
+	padding: 20px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+	align-self: start;
+}
+
+.sp-add-card__title {
+	font-weight: 700;
+	color: #0f172a;
+	margin-bottom: 16px;
+	font-size: .95rem;
+}
+
+.sp-add-card__title i {
+	color: #16a34a;
+	margin-right: 6px;
+}
+
+.sp-form-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.sp-form-group {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+}
+
+.sp-form-group label {
+	font-size: .78rem;
+	font-weight: 600;
+	color: #374151;
+}
+
+.sp-input {
+	padding: 8px 12px;
+	border: 1.5px solid #d1d5db;
+	border-radius: 8px;
+	font-size: .88rem;
+	color: #1f2937;
+	transition: border-color .2s;
+}
+
+.sp-input:focus {
+	border-color: #003580;
+	outline: none;
+}
+
+.sp-form-actions {
+	margin-top: 8px;
+}
+
+/* ── List Card ───────────────────────────────────────────── */
+.sp-list-card {
+	background: #fff;
+	border-radius: 14px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+	overflow: hidden;
+}
+
+.sp-list-card__header {
+	padding: 14px 20px;
+	border-bottom: 1px solid #f1f5f9;
+	background: #f8fafc;
+}
+
+.sp-list-card__title {
+	font-weight: 700;
+	color: #0f172a;
+	font-size: .95rem;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sp-count-badge {
+	background: #003580;
+	color: #fff;
+	font-size: .72rem;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-weight: 700;
+}
+
+/* ── Table ───────────────────────────────────────────────── */
+.sp-table-wrap {
+	overflow-x: auto;
+}
+
+.sp-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: .85rem;
+}
+
+.sp-table thead {
+	background: #f8fafc;
+}
+
+.sp-table th {
+	padding: 10px 14px;
+	text-align: left;
+	font-size: .75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	color: #6b7280;
+	border-bottom: 1px solid #e2e8f0;
+}
+
+.sp-table td {
+	padding: 12px 14px;
+	border-bottom: 1px solid #f1f5f9;
+	color: #374151;
+}
+
+.sp-table tbody tr:hover {
+	background: #f8fafc;
+}
+
+.sp-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.sp-supply-name {
+	font-weight: 600;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.sp-qty {
+	font-weight: 700;
+}
+
+.sp-qty--zero {
+	color: #dc2626;
+}
+
+.sp-price {
+	font-weight: 700;
+	color: #003580;
+	white-space: nowrap;
+}
+
+.sp-notes {
+	font-size: .8rem;
+	color: #6b7280;
+}
+
+.sp-actions {
+	white-space: nowrap;
+	display: flex;
+	gap: 6px;
+}
+
+/* ── Category badges ─────────────────────────────────────── */
+.sp-cat-badge {
+	font-size: .72rem;
+	font-weight: 600;
+	padding: 2px 8px;
+	border-radius: 999px;
+}
+
+.sp-cat-badge--amenity {
+	background: #eff6ff;
+	color: #1e40af;
+}
+
+.sp-cat-badge--electronics {
+	background: #faf5ff;
+	color: #6d28d9;
+}
+
+.sp-cat-badge--furniture {
+	background: #fef9c3;
+	color: #92400e;
+}
+
+.sp-cat-badge--food {
+	background: #fef2f2;
+	color: #dc2626;
+}
+
+.sp-cat-badge--linen {
+	background: #f0fdf4;
+	color: #15803d;
+}
+
+.sp-cat-badge--other {
+	background: #f1f5f9;
+	color: #475569;
+}
+
+/* ── Buttons ─────────────────────────────────────────────── */
+.sp-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 16px;
+	border-radius: 8px;
+	font-size: .85rem;
+	font-weight: 700;
+	cursor: pointer;
+	border: none;
+	text-decoration: none;
+	transition: all .2s;
+}
+
+.sp-btn--primary {
+	background: #003580;
+	color: #fff;
+}
+
+.sp-btn--primary:hover {
+	background: #0057b8;
+}
+
+.sp-btn--outline {
+	background: #fff;
+	color: #374151;
+	border: 1.5px solid #d1d5db;
+}
+
+.sp-btn--outline:hover {
+	background: #f9fafb;
+}
+
+.sp-btn--sm {
+	padding: 6px 12px;
+	font-size: .8rem;
+}
+
+.sp-btn--icon {
+	padding: 6px 10px;
+	font-size: .85rem;
+}
+
+.sp-btn--edit {
+	background: #eff6ff;
+	color: #1e40af;
+}
+
+.sp-btn--edit:hover {
+	background: #dbeafe;
+}
+
+.sp-btn--delete {
+	background: #fef2f2;
+	color: #dc2626;
+}
+
+.sp-btn--delete:hover {
+	background: #fee2e2;
+}
+
+/* ── Empty ───────────────────────────────────────────────── */
+.sp-empty {
+	text-align: center;
+	padding: 40px 20px;
+	color: #9ca3af;
+}
+
+.sp-empty i {
+	font-size: 2.5rem;
+	display: block;
+	margin-bottom: 12px;
+	color: #d1d5db;
+}
+
+/* ── Modal ───────────────────────────────────────────────── */
+.sp-modal-overlay {
+	position: fixed;
+	inset: 0;
+	background: rgba(0, 0, 0, .4);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 9999;
+	backdrop-filter: blur(3px);
+}
+
+.sp-modal {
+	background: #fff;
+	border-radius: 16px;
+	width: 90%;
+	max-width: 480px;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, .25);
+	overflow: hidden;
+}
+
+.sp-modal-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 20px;
+	border-bottom: 1px solid #f1f5f9;
+	background: #f8fafc;
+}
+
+.sp-modal-header h3 {
+	font-size: .95rem;
+	font-weight: 700;
+	color: #0f172a;
+	margin: 0;
+}
+
+.sp-modal-close {
+	background: none;
+	border: none;
+	cursor: pointer;
+	color: #9ca3af;
+	font-size: 1.1rem;
+	padding: 4px 8px;
+}
+
+.sp-modal-close:hover {
+	color: #374151;
+}
+
+.sp-modal-body {
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.sp-modal-footer {
+	padding: 14px 20px;
+	display: flex;
+	gap: 10px;
+	justify-content: flex-end;
+	border-top: 1px solid #f1f5f9;
+}
+
+/* ── Bước chọn phòng cụ thể ── */
+.sp-room-num-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+.sp-room-num-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	background: #fff;
+	border: 2px solid #e5e7eb;
+	border-radius: 14px;
+	padding: 1.1rem .6rem;
+	text-decoration: none;
+	color: #1f2937;
+	transition: all .2s;
+	cursor: pointer;
+	position: relative;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .05);
+}
+
+.sp-room-num-card:hover {
+	border-color: #003580;
+	color: #003580;
+	transform: translateY(-3px);
+	box-shadow: 0 6px 20px rgba(0, 53, 128, .15);
+}
+
+.sp-room-num-card__num {
+	font-size: 1.5rem;
+	font-weight: 900;
+	line-height: 1;
+}
+
+.sp-room-num-card__label {
+	font-size: .72rem;
+	color: #6b7280;
+	margin-top: .3rem;
+	font-weight: 600;
+}
+
+.sp-room-num-card i {
+	font-size: 1.1rem;
+	color: #003580;
+	margin-bottom: .3rem;
+}
+
+.sp-step-info {
+	background: linear-gradient(135deg, #eff6ff, #dbeafe);
+	border: 1.5px solid #bfdbfe;
+	border-radius: 12px;
+	padding: .85rem 1.1rem;
+	margin-bottom: 1.25rem;
+	font-size: .85rem;
+	color: #1e40af;
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+}
+
+.sp-room-type-info-bar {
+	background: linear-gradient(135deg, #003580, #0057b8);
+	color: #fff;
+	border-radius: 14px;
+	padding: 1rem 1.4rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 1.25rem;
+	flex-wrap: wrap;
+}
+
+.sp-room-type-info-bar__main {
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+}
+
+.sp-room-type-info-bar__name {
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.sp-room-type-info-bar__meta {
+	font-size: .78rem;
+	opacity: .85;
+	margin-top: .15rem;
+}
+
+.sp-current-room-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: .4rem;
+	background: rgba(255, 255, 255, .2);
+	border-radius: 20px;
+	padding: .3rem .85rem;
+	font-size: .82rem;
+	font-weight: 700;
+}

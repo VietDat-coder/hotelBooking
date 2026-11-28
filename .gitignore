@@ -1,0 +1,45 @@
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+**/db.properties
+**/secrets.properties
+**/credentials.properties
+**/*-local.properties
+**/*.local.properties
+*.key
+*.pem
+*.p12
+*.jks
+
+# Build and deployment output
+**/target/
+**/build/
+**/out/
+**/bin/
+*.war
+*.ear
+*.log
+
+# IDE and workspace metadata
+.metadata/
+.idea/
+.settings/
+.vscode/
+Servers/
+*.iml
+.classpath
+.project
+.factorypath
+
+# Runtime uploads and operating-system files
+uploads/
+hotel-images/
+Thumbs.db
+.DS_Store
+
+
+# Agent skill
+
+.agents
+.github

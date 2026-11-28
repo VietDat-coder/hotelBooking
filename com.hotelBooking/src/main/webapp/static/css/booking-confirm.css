@@ -1,0 +1,494 @@
+/* ── Bill / Checkout Page ── */
+.bill-page {
+	padding: 2.5rem 1rem 5rem;
+	background-color: #f8fafc;
+	font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.bill-inner {
+	max-width: 1000px;
+	margin: 0 auto;
+}
+
+/* Layout */
+.bill-layout {
+	display: grid;
+	grid-template-columns: 1fr 360px;
+	gap: 2rem;
+	align-items: start;
+}
+
+@media (max-width: 768px) {
+	.bill-layout {
+		grid-template-columns: 1fr;
+		gap: 1.5rem;
+	}
+}
+
+/* Left card */
+.bill-card {
+	background: #fff;
+	border-radius: 16px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+	overflow: hidden;
+}
+
+.bill-card__header {
+	background: #003580;
+	color: #fff;
+	padding: 1.5rem 1.75rem;
+	display: flex;
+	align-items: center;
+	gap: .75rem;
+	font-size: 1.15rem;
+	font-weight: 800;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bill-card__header i {
+	font-size: 1.25rem;
+}
+
+.bill-card__body {
+	padding: 1.75rem;
+}
+
+.bill-section-title {
+	font-size: .85rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #475569;
+	letter-spacing: .05em;
+	margin-bottom: 1rem;
+	margin-top: 2rem;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	border-bottom: 1px solid #f1f5f9;
+	padding-bottom: 0.5rem;
+}
+
+.bill-section-title:first-child {
+	margin-top: 0;
+}
+
+/* Payment method cards */
+.pay-options {
+	display: flex;
+	flex-direction: column;
+	gap: .75rem;
+}
+
+.pay-option-label {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	border: 1px solid #cbd5e1;
+	border-radius: 12px;
+	padding: 1rem 1.25rem;
+	cursor: pointer;
+	transition: all .25s ease;
+	background: #fff;
+	position: relative;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.pay-option-label:hover {
+	border-color: #3b82f6;
+	background: #f8fafc;
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.pay-option-label input[type=radio] {
+	margin: 0;
+	accent-color: #2563eb;
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+	cursor: pointer;
+}
+
+.pay-option-label.selected {
+	border-color: #2563eb;
+	background: #f0fdf4;
+	border-width: 2px;
+	padding: calc(1rem - 1px) calc(1.25rem - 1px);
+}
+
+.pay-option-icon {
+	width: 42px;
+	height: 42px;
+	border-radius: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 1.25rem;
+	flex-shrink: 0;
+	box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+}
+
+.pay-option-icon--deposit {
+	background: #fef9c3;
+	color: #b45309;
+}
+
+.pay-option-icon--online {
+	background: #eff6ff;
+	color: #2563eb;
+}
+
+.pay-option-icon--cash {
+	background: #ecfdf5;
+	color: #10b981;
+}
+
+.pay-option-info {
+	flex: 1;
+	min-width: 0;
+}
+
+.pay-option-info strong {
+	display: block;
+	font-size: .95rem;
+	color: #0f172a;
+	font-weight: 700;
+	margin-bottom: 2px;
+}
+
+.pay-option-info small {
+	display: block;
+	font-size: .8rem;
+	color: #64748b;
+	line-height: 1.4;
+}
+
+.pay-option-badge {
+	position: absolute;
+	top: 50%;
+	transform: translateY(-50%);
+	right: 1.25rem;
+	font-size: .65rem;
+	font-weight: 800;
+	padding: 3px 8px;
+	border-radius: 20px;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+}
+
+.pay-option-badge--rec {
+	background: #dcfce7;
+	color: #15803d;
+	border: 1px solid #bbf7d0;
+}
+
+/* Guest count */
+.bill-form-row {
+	margin-bottom: 1.25rem;
+}
+
+.bill-label {
+	font-size: .88rem;
+	font-weight: 700;
+	color: #334155;
+	margin-bottom: .5rem;
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.bill-label i {
+	color: #64748b;
+	width: 16px;
+	text-align: center;
+}
+
+.bill-input {
+	width: 100%;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	padding: .75rem 1rem;
+	font-size: .95rem;
+	transition: all .2s;
+	background: #fff;
+	color: #1e293b;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.bill-input:focus {
+	outline: none;
+	border-color: #2563eb;
+	background: #fff;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.bill-textarea {
+	min-height: 100px;
+	resize: vertical;
+	line-height: 1.5;
+}
+
+.bill-hint {
+	font-size: .8rem;
+	color: #64748b;
+	margin-top: .4rem;
+}
+
+/* Policy note */
+.bill-policy {
+	background: #fffbeb;
+	border: 1px solid #fef08a;
+	border-radius: 12px;
+	padding: 1rem 1.25rem;
+	font-size: .85rem;
+	color: #854d0e;
+	display: flex;
+	gap: .75rem;
+	align-items: flex-start;
+	margin-top: 1.5rem;
+	line-height: 1.5;
+}
+
+.bill-policy i {
+	color: #ca8a04;
+	font-size: 1.1rem;
+	margin-top: 2px;
+}
+
+/* Actions */
+.bill-actions {
+	display: flex;
+	gap: 1rem;
+	margin-top: 2rem;
+	flex-wrap: wrap;
+}
+
+.bill-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem;
+	padding: .85rem 1.75rem;
+	border-radius: 10px;
+	font-size: .95rem;
+	font-weight: 700;
+	cursor: pointer;
+	transition: all .25s ease;
+	text-decoration: none;
+	border: none;
+}
+
+.bill-btn--primary {
+	background: #2563eb;
+	color: #fff;
+	flex: 1.5;
+	box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+}
+
+.bill-btn--primary:hover {
+	background: #1d4ed8;
+	color: #fff;
+	text-decoration: none;
+	transform: translateY(-1px);
+	box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+}
+
+.bill-btn--outline {
+	background: #fff;
+	color: #475569;
+	border: 1px solid #cbd5e1;
+	flex: 1;
+	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.bill-btn--outline:hover {
+	border-color: #94a3b8;
+	background: #f8fafc;
+	color: #1e293b;
+	text-decoration: none;
+}
+
+/* ── Right: Summary Sidebar ── */
+.bill-summary {
+	background: #fff;
+	border-radius: 16px;
+	border: 1px solid #e2e8f0;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+	overflow: hidden;
+	position: sticky;
+	top: 90px;
+}
+
+.bill-summary__header {
+	background: #003580;
+	color: #fff;
+	padding: 1.25rem 1.5rem;
+	display: flex;
+	align-items: center;
+	gap: .6rem;
+	font-size: 1rem;
+	font-weight: 800;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bill-summary__body {
+	padding: 1.5rem;
+}
+
+.bill-sum-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: .75rem 0;
+	border-bottom: 1px solid #f1f5f9;
+	font-size: .88rem;
+}
+
+.bill-sum-row:last-of-type {
+	border-bottom: none;
+}
+
+.bill-sum-row span:first-child {
+	color: #64748b;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+}
+
+.bill-sum-row span:first-child i {
+	width: 16px;
+	text-align: center;
+}
+
+.bill-sum-row strong {
+	color: #0f172a;
+	font-weight: 700;
+}
+
+.bill-total-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background: #eff6ff;
+	border-radius: 10px;
+	padding: 1rem 1.25rem;
+	margin-top: 1rem;
+	border: 1px solid #dbeafe;
+}
+
+.bill-total-row__label {
+	font-size: .9rem;
+	font-weight: 800;
+	color: #1e293b;
+}
+
+.bill-total-row__val {
+	font-size: 1.35rem;
+	font-weight: 800;
+	color: #003580;
+}
+
+.bill-deposit-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	background: #fef9c3;
+	border-radius: 10px;
+	padding: .75rem 1.25rem;
+	margin-top: .5rem;
+	font-size: .85rem;
+	border: 1px solid #fef08a;
+}
+
+.bill-deposit-row span {
+	color: #854d0e;
+	font-weight: 700;
+}
+
+.bill-deposit-row strong {
+	color: #b45309;
+	font-weight: 800;
+}
+
+.bill-trust {
+	display: flex;
+	flex-direction: column;
+	gap: .6rem;
+	margin-top: 1.25rem;
+	border-top: 1px solid #f1f5f9;
+	padding-top: 1.25rem;
+}
+
+.bill-trust-item {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	font-size: .8rem;
+	color: #64748b;
+	font-weight: 500;
+}
+
+.bill-trust-item i {
+	color: #10b981;
+	font-size: .95rem;
+}
+
+/* ── Room Assignment Box ── */
+.bill-sum-divider {
+	border: none;
+	border-top: 1px dashed #e2e8f0;
+	margin: 1rem 0 .75rem;
+}
+
+.bill-room-assign-box {
+	background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+	border: 1px solid #bfdbfe;
+	border-radius: 12px;
+	padding: .85rem 1rem;
+	margin-bottom: .75rem;
+}
+
+.bill-room-assign-label {
+	display: flex;
+	align-items: center;
+	gap: .45rem;
+	font-size: .75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: #1d4ed8;
+	margin-bottom: .45rem;
+}
+
+.bill-room-assign-label i {
+	font-size: .85rem;
+	color: #2563eb;
+}
+
+.bill-room-numbers {
+	font-size: .92rem;
+	font-weight: 700;
+	color: #1e3a8a;
+	letter-spacing: .02em;
+	word-break: break-all;
+	line-height: 1.5;
+}
+
+.bill-room-assign-note {
+	display: flex;
+	align-items: center;
+	gap: .35rem;
+	font-size: .73rem;
+	color: #059669;
+	font-weight: 500;
+	margin-top: .5rem;
+	background: #d1fae5;
+	border-radius: 6px;
+	padding: .3rem .6rem;
+}
+
+.bill-room-assign-note i {
+	font-size: .8rem;
+	flex-shrink: 0;
+}

@@ -1,0 +1,375 @@
+ body {
+ 	background: #f4f6fb;
+ }
+
+ .hl-page {
+ 	padding: 2rem 1rem 4rem;
+ }
+
+ .hl-inner {
+ 	max-width: 1200px;
+ 	margin: 0 auto;
+ }
+
+ /* ── Top bar ── */
+ .hl-topbar {
+ 	display: flex;
+ 	justify-content: space-between;
+ 	align-items: center;
+ 	margin-bottom: 1.5rem;
+ 	flex-wrap: wrap;
+ 	gap: .75rem;
+ }
+
+ .hl-title {
+ 	font-size: 1.5rem;
+ 	font-weight: 800;
+ 	color: #1f2937;
+ 	margin: 0;
+ 	display: flex;
+ 	align-items: center;
+ 	gap: .5rem;
+ }
+
+ .hl-add-btn {
+ 	display: inline-flex;
+ 	align-items: center;
+ 	gap: .45rem;
+ 	padding: .6rem 1.4rem;
+ 	background: linear-gradient(135deg, #10b981, #059669);
+ 	color: #fff;
+ 	border-radius: 10px;
+ 	font-weight: 700;
+ 	font-size: .9rem;
+ 	text-decoration: none;
+ 	box-shadow: 0 2px 8px rgba(16, 185, 129, .3);
+ 	transition: all .2s;
+ }
+
+ .hl-add-btn:hover {
+ 	transform: translateY(-1px);
+ 	box-shadow: 0 4px 16px rgba(16, 185, 129, .4);
+ 	color: #fff;
+ }
+
+ /* ── Alert ── */
+ .hl-alert {
+ 	border-radius: 10px;
+ 	padding: .75rem 1.1rem;
+ 	font-size: .88rem;
+ 	margin-bottom: 1.25rem;
+ 	display: flex;
+ 	gap: .5rem;
+ 	align-items: center;
+ }
+
+ .hl-alert--ok {
+ 	background: #dcfce7;
+ 	border: 1px solid #86efac;
+ 	color: #166534;
+ }
+
+ .hl-alert--err {
+ 	background: #fee2e2;
+ 	border: 1px solid #fca5a5;
+ 	color: #991b1b;
+ }
+
+ /* ── Stats bar ── */
+ .hl-stats {
+ 	display: flex;
+ 	gap: 1rem;
+ 	margin-bottom: 1.5rem;
+ 	flex-wrap: wrap;
+ }
+
+ .hl-stat-card {
+ 	background: #fff;
+ 	border-radius: 12px;
+ 	padding: .9rem 1.4rem;
+ 	border: 1px solid #e5e7eb;
+ 	display: flex;
+ 	align-items: center;
+ 	gap: .75rem;
+ 	flex: 1;
+ 	min-width: 160px;
+ 	box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
+ }
+
+ .hl-stat-card i {
+ 	font-size: 1.4rem;
+ }
+
+ .hl-stat-card__label {
+ 	font-size: .75rem;
+ 	color: #6b7280;
+ 	font-weight: 500;
+ }
+
+ .hl-stat-card__val {
+ 	font-size: 1.3rem;
+ 	font-weight: 800;
+ 	color: #1f2937;
+ }
+
+ /* ── Table ── */
+ .hl-table-wrap {
+ 	background: #fff;
+ 	border-radius: 14px;
+ 	border: 1px solid #e5e7eb;
+ 	box-shadow: 0 1px 8px rgba(0, 0, 0, .05);
+ 	overflow: hidden;
+ }
+
+ .hl-table {
+ 	width: 100%;
+ 	border-collapse: collapse;
+ 	font-size: .875rem;
+ }
+
+ .hl-table thead {
+ 	background: linear-gradient(135deg, #1e3a5f, #2563eb);
+ 	color: #fff;
+ }
+
+ .hl-table thead th {
+ 	padding: .9rem 1rem;
+ 	text-align: left;
+ 	font-weight: 600;
+ 	font-size: .8rem;
+ 	text-transform: uppercase;
+ 	letter-spacing: .04em;
+ }
+
+ .hl-table tbody tr {
+ 	border-bottom: 1px solid #f3f4f6;
+ 	transition: background .15s;
+ }
+
+ .hl-table tbody tr:last-child {
+ 	border-bottom: none;
+ }
+
+ .hl-table tbody tr:hover {
+ 	background: #f8faff;
+ }
+
+ .hl-table td {
+ 	padding: .85rem 1rem;
+ 	vertical-align: middle;
+ }
+
+ /* ── Hotel name cell ── */
+ .hl-hotel-name {
+ 	font-weight: 700;
+ 	color: #1f2937;
+ 	font-size: .9rem;
+ }
+
+ .hl-hotel-meta {
+ 	font-size: .74rem;
+ 	color: #6b7280;
+ 	margin-top: .15rem;
+ }
+
+ .hl-hotel-thumb {
+ 	width: 52px;
+ 	height: 52px;
+ 	border-radius: 8px;
+ 	object-fit: cover;
+ 	border: 1px solid #e5e7eb;
+ 	background: #f3f4f6;
+ 	display: flex;
+ 	align-items: center;
+ 	justify-content: center;
+ 	color: #d1d5db;
+ 	flex-shrink: 0;
+ }
+
+ .hl-hotel-thumb img {
+ 	width: 52px;
+ 	height: 52px;
+ 	border-radius: 8px;
+ 	object-fit: cover;
+ }
+
+ .hl-hotel-row {
+ 	display: flex;
+ 	align-items: center;
+ 	gap: .75rem;
+ }
+
+ /* ── Status badges ── */
+ .badge-status {
+ 	display: inline-flex;
+ 	align-items: center;
+ 	gap: .3rem;
+ 	padding: .25rem .7rem;
+ 	border-radius: 20px;
+ 	font-size: .73rem;
+ 	font-weight: 700;
+ 	white-space: nowrap;
+ }
+
+ .badge-status--active {
+ 	background: #dcfce7;
+ 	color: #16a34a;
+ }
+
+ .badge-status--pending {
+ 	background: #fef9c3;
+ 	color: #b45309;
+ }
+
+ .badge-status--suspended {
+ 	background: #fee2e2;
+ 	color: #dc2626;
+ }
+
+ .badge-status--closed {
+ 	background: #f3f4f6;
+ 	color: #6b7280;
+ }
+
+ /* ── Stars ── */
+ .hl-stars {
+ 	color: #f59e0b;
+ 	font-size: .85rem;
+ 	letter-spacing: 1px;
+ }
+
+ /* ── Action buttons ── */
+ .hl-actions {
+ 	display: flex;
+ 	gap: .4rem;
+ 	flex-wrap: wrap;
+ }
+
+ .hl-btn {
+ 	display: inline-flex;
+ 	align-items: center;
+ 	gap: .25rem;
+ 	padding: .32rem .7rem;
+ 	border-radius: 6px;
+ 	font-size: .76rem;
+ 	font-weight: 600;
+ 	text-decoration: none;
+ 	border: none;
+ 	cursor: pointer;
+ 	transition: all .15s;
+ 	white-space: nowrap;
+ }
+
+ .hl-btn--edit {
+ 	background: #f3f4f6;
+ 	color: #374151;
+ }
+
+ .hl-btn--rooms {
+ 	background: #dbeafe;
+ 	color: #2563eb;
+ }
+
+ .hl-btn--book {
+ 	background: #dcfce7;
+ 	color: #16a34a;
+ }
+
+ .hl-btn--view {
+ 	background: #ede9fe;
+ 	color: #7c3aed;
+ }
+
+ .hl-btn--auto {
+ 	background: #fef9c3;
+ 	color: #b45309;
+ }
+
+ .hl-btn--manual {
+ 	background: #f3f4f6;
+ 	color: #6b7280;
+ }
+
+ .hl-btn:hover {
+ 	filter: brightness(.92);
+ 	transform: translateY(-1px);
+ }
+
+ /* ── Rating ── */
+ .hl-rating {
+ 	display: flex;
+ 	align-items: center;
+ 	gap: .35rem;
+ }
+
+ .hl-rating__score {
+ 	background: #0ea5e9;
+ 	color: #fff;
+ 	font-size: .75rem;
+ 	font-weight: 800;
+ 	padding: .2rem .5rem;
+ 	border-radius: 6px;
+ }
+
+ .hl-rating__count {
+ 	font-size: .73rem;
+ 	color: #6b7280;
+ }
+
+ /* ── Price ── */
+ .hl-price {
+ 	font-size: .8rem;
+ 	font-weight: 700;
+ 	color: #2563eb;
+ }
+
+ /* ── Empty ── */
+ .hl-empty {
+ 	text-align: center;
+ 	padding: 4rem 2rem;
+ 	color: #9ca3af;
+ }
+
+ .hl-empty i {
+ 	font-size: 3.5rem;
+ 	margin-bottom: 1rem;
+ 	color: #d1d5db;
+ }
+
+ .hl-empty h3 {
+ 	font-size: 1.1rem;
+ 	font-weight: 700;
+ 	margin: 0 0 .5rem;
+ 	color: #374151;
+ }
+
+ @media (max-width: 768px) {
+ 	.hl-table thead {
+ 		display: none;
+ 	}
+
+ 	.hl-table,
+ 	.hl-table tbody,
+ 	.hl-table tr,
+ 	.hl-table td {
+ 		display: block;
+ 		width: 100%;
+ 	}
+
+ 	.hl-table tbody tr {
+ 		padding: 1rem;
+ 		border-bottom: 2px solid #e5e7eb;
+ 	}
+
+ 	.hl-table td {
+ 		padding: .3rem 0;
+ 		border: none;
+ 	}
+
+ 	.hl-table td[data-label]::before {
+ 		content: attr(data-label) ": ";
+ 		font-weight: 700;
+ 		color: #6b7280;
+ 		font-size: .75rem;
+ 	}
+ }
