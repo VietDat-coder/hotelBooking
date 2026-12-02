@@ -7,11 +7,11 @@
 
 	function addToken(form) {
 		if (!(form instanceof HTMLFormElement) || form.method.toLowerCase() === "get") return;
-		var input = form.querySelector('input[name="_csrf"]');
+		var input = form.querySelector('input[name="csrfToken"]');
 		if (!input) {
 			input = document.createElement("input");
 			input.type = "hidden";
-			input.name = "_csrf";
+			input.name = "csrfToken";
 			form.appendChild(input);
 		}
 		input.value = token;

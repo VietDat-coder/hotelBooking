@@ -10,6 +10,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import com.hotelBooking.dao.UserDAO;
+import com.hotelBooking.model.LoginResult;
 import com.hotelBooking.model.User;
 import com.hotelBooking.util.MessageUtil;
 import com.hotelBooking.util.ValidationUtil;
@@ -73,16 +74,27 @@ public class AuthServlet extends HttpServlet {
 		}
 
 		// Xác thực
-		User user = userDAO.login(email.trim(), password);
+		LoginResult result = userDAO.login(email.trim(), password);
+		User user = result.getUser();
 
-		if (user == null) {
+		if (result.getStatus() == LoginResult.Status.INVALID_CREDENTIALS) {
 			req.setAttribute("error", "Email hoặc mật khẩu không đúng.");
 			req.setAttribute("email", ValidationUtil.escapeHtml(email));
 			req.getRequestDispatcher("/views/common/login.jsp").forward(req, resp);
 			return;
 		}
 
+		if (result.getStatus() == LoginResult.Status.INVALID_PASSWORD_HASH
+				|| result.getStatus() == LoginResult.Status.DATABASE_ERROR) {
+			req.setAttribute("error",
+					"Hệ thống hiện không thể xác thực đăng nhập. Vui lòng thử lại sau hoặc liên hệ quản trị viên.");
+			req.setAttribute("email", ValidationUtil.escapeHtml(email));
+			req.getRequestDispatcher("/views/common/login.jsp").forward(req, resp);
+			return;
+		}
+
 		if (!user.isActive()) {
+			getServletContext().log("LOGIN_FAILED reason=ACCOUNT_INACTIVE userId=" + user.getId());
 			req.setAttribute("error", "Tài khoản của bạn đã bị khóa. Liên hệ admin để được hỗ trợ.");
 			req.getRequestDispatcher("/views/common/login.jsp").forward(req, resp);
 			return;

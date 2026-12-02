@@ -13,6 +13,7 @@ import java.util.logging.Logger;
 
 import org.mindrot.jbcrypt.BCrypt;
 
+import com.hotelBooking.model.LoginResult;
 import com.hotelBooking.model.User;
 import com.hotelBooking.util.DBConnection;
 
@@ -112,7 +113,7 @@ public class UserDAO {
 	 * @param email   email nhập từ form
 	 * @param rawPass password thuần nhập từ form
 	 */
-	public User login(String email, String rawPass) {
+	public LoginResult login(String email, String rawPass) {
 		String sql = SELECT_BASE + "WHERE email = ? AND status != 'BANNED'";
 
 		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -121,7 +122,8 @@ public class UserDAO {
 
 			try (ResultSet rs = ps.executeQuery()) {
 				if (!rs.next()) {
-					return null; // Email không tồn tại
+					LOGGER.info("LOGIN_FAILED reason=ACCOUNT_NOT_FOUND_OR_BANNED");
+					return LoginResult.failed(LoginResult.Status.INVALID_CREDENTIALS);
 				}
 
 				String storedHash = rs.getString(COL_PASS);
@@ -129,23 +131,26 @@ public class UserDAO {
 				try {
 					passwordOk = BCrypt.checkpw(rawPass, storedHash);
 				} catch (Exception bcryptEx) {
-					// Hash trong DB không hợp lệ (ví dụ data mẫu chưa được cập nhật)
-					LOGGER.warning("BCrypt.checkpw() lỗi cho email=" + email + ": " + bcryptEx.getMessage());
-					return null;
+					LOGGER.log(Level.WARNING, "LOGIN_FAILED reason=INVALID_PASSWORD_HASH", bcryptEx);
+					return LoginResult.failed(LoginResult.Status.INVALID_PASSWORD_HASH);
 				}
 				if (!passwordOk) {
-					return null; // Sai password
+					LOGGER.info("LOGIN_FAILED reason=INVALID_PASSWORD");
+					return LoginResult.failed(LoginResult.Status.INVALID_CREDENTIALS);
 				}
 
 				User user = mapRow(rs);
 				user.setPasswordHash(null); // KHÔNG trả hash ra ngoài
-				return user;
+				return LoginResult.authenticated(user);
 			}
 
 		} catch (SQLException e) {
-			LOGGER.log(Level.SEVERE, "login() thất bại cho email: " + email, e);
+			LOGGER.log(Level.SEVERE,
+					"LOGIN_FAILED reason=DATABASE_ERROR SQLState=" + e.getSQLState() + " vendorCode="
+							+ e.getErrorCode(),
+					e);
+			return LoginResult.failed(LoginResult.Status.DATABASE_ERROR);
 		}
-		return null;
 	}
 
 	// ==========================================================
