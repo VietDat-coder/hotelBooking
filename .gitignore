@@ -46,3 +46,6 @@ desktop.ini
 # Agent skill
 .agents
 .github
+
+.run/
+.smarttomcat/
