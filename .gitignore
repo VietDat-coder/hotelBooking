@@ -1,45 +1,32 @@
-# Secrets and machine-specific configuration
-.env
-.env.*
-!.env.example
-**/db.properties
-**/secrets.properties
-**/credentials.properties
-**/*-local.properties
-**/*.local.properties
-*.key
-*.pem
-*.p12
-*.jks
+# === Maven Build Output ===
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
 
-# Build and deployment output
-**/target/
-**/build/
-**/out/
-**/bin/
+# === Bảo mật Database (chỉ ẩn file chứa mật khẩu thật, GIỮ LẠI file mẫu) ===
+**/src/main/resources/db.properties
+db.properties
+!**/db.properties.example
+
+# === Java Compiled & Log Files ===
+*.class
 *.war
 *.ear
 *.log
+hs_err_pid*
 
-# IDE and workspace metadata
-.metadata/
+# === IDE Metadata ===
 .idea/
-.settings/
-.vscode/
-Servers/
 *.iml
+.settings/
 .classpath
 .project
 .factorypath
 
-# Runtime uploads and operating-system files
-uploads/
-hotel-images/
-Thumbs.db
+# === Hệ điều hành ===
 .DS_Store
-
-
-# Agent skill
-
-.agents
-.github
+Thumbs.db
+desktop.ini
