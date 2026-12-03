@@ -89,7 +89,7 @@
 																	<img src="${pageContext.request.contextPath}${roomImages[0]['imageUrl']}"
 																		alt="<c:out value='${roomType.name}'/>"
 																		class="rd-gallery__main-img" id="rdMainImg"
-																		onerror="this.src='https://via.placeholder.com/800x450?text=No+Image'">
+																		onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
 																	<div class="rd-gallery__count">
 																		<i class="fa-solid fa-images"></i>
 																		${fn:length(roomImages)} ảnh
@@ -117,7 +117,7 @@
 																	<img src="${pageContext.request.contextPath}${roomType.primaryImage}"
 																		alt="<c:out value='${roomType.name}'/>"
 																		class="rd-gallery__main-img" id="rdMainImg"
-																		onerror="this.src='https://via.placeholder.com/800x450?text=No+Image'">
+																		onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
 																</div>
 															</c:when>
 															<c:otherwise>

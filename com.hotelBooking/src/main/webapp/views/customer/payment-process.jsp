@@ -149,11 +149,6 @@
 							transform: translateY(0)
 						}
 
-						.btn-vnpay-logo {
-							height: 22px;
-							vertical-align: middle
-						}
-
 						/* Cancel button */
 						.btn-cancel {
 							display: flex;
@@ -341,9 +336,6 @@
 														<button type="submit" class="btn-vnpay" id="btnVnpay">
 															<i class="fa-solid fa-lock"></i>
 															Thanh toán qua
-															<img src="https://sandbox.vnpayment.vn/images/ico/vnpay-logo-2.png"
-																alt="VNPay" class="btn-vnpay-logo"
-																onerror="this.style.display='none'">
 															VNPay
 														</button>
 													</form>

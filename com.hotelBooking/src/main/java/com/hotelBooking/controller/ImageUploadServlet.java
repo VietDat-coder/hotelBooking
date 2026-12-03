@@ -91,7 +91,7 @@ public class ImageUploadServlet extends HttpServlet {
 		try (InputStream input = getServletContext().getResourceAsStream(resourcePath)) {
 			if (input != null) {
 				resp.setContentType(mime != null ? mime : "application/octet-stream");
-				Files.copy(input, resp.getOutputStream());
+				input.transferTo(resp.getOutputStream());
 				return;
 			}
 		}

@@ -186,7 +186,7 @@
 																							class="hd-gallery__main-img"
 																							id="galleryMainImg"
 																							loading="eager"
-																							onerror="this.src='https://via.placeholder.com/800x450?text=No+Image'">
+																							onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
 																						<div
 																							class="hd-gallery__overlay">
 																							<span
@@ -241,7 +241,7 @@
 													<img src="${pageContext.request.contextPath}${hotel.primaryImage}"
 														alt="<c:out value='${hotel.name}'/>"
 														class="hd-gallery__main-img" id="galleryMainImg" loading="eager"
-														onerror="this.src='https://via.placeholder.com/800x450?text=No+Image'">
+														onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
 													<div class="hd-gallery__overlay">
 														<span class="hd-gallery__label"> <i
 																class="fa-solid fa-images"></i> Ảnh khách sạn
@@ -418,7 +418,7 @@
 																												alt="<c:out value='${room.name}'/>"
 																												loading="lazy"
 																												onload="this.classList.add('loaded')"
-																												onerror="this.src='https://via.placeholder.com/150x100?text=No+Image'; this.classList.add('loaded')">
+																												onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'; this.classList.add('loaded')">
 																										</c:when>
 																										<c:otherwise>
 																											<div

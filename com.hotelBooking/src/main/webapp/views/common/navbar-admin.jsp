@@ -232,29 +232,29 @@
 										}
 
 										/* ── Active Sidebar Link Highlight ── */
-										var currentPath = window.location.pathname;
+										var currentUrl = new URL(window.location.href);
+										var currentPath = currentUrl.pathname;
 										var links = document.querySelectorAll(".admin-sidebar-link");
 
 										links.forEach(function (link) {
 											var href = link.getAttribute("href");
 											if (!href) return;
 
-											// Lấy pathname từ href (bỏ query string)
-											var linkPath = href.split("?")[0];
+											var linkUrl = new URL(href, currentUrl.origin);
+											var linkPath = linkUrl.pathname;
+											var isExactMatch = linkPath === currentPath;
+											var isSubRoute = currentPath.startsWith(
+												linkPath.endsWith("/") ? linkPath : linkPath + "/"
+											);
+											var queryMatches = Array.from(linkUrl.searchParams.entries()).every(function (entry) {
+												return currentUrl.searchParams.get(entry[0]) === entry[1];
+											});
+											var isActive = (isExactMatch || isSubRoute) && queryMatches;
 
-											var isActive = false;
-
-											// Exact match
-											if (linkPath === currentPath) {
-												isActive = true;
-											}
-											// Sub-route matching (e.g. /admin/users/detail → users active)
-											else if (currentPath.startsWith(linkPath) && linkPath !== "${pageContext.request.contextPath}/admin/dashboard") {
-												isActive = true;
-											}
-											// Dashboard exact
-											else if (link.id === "navAdminDash" && currentPath === linkPath) {
-												isActive = true;
+											// The hotel list and approval filter share a path; only highlight the selected view.
+											if (link.id === "navAdminHotels" && isExactMatch
+												&& currentUrl.searchParams.get("status") === "PENDING_APPROVAL") {
+												isActive = false;
 											}
 
 											if (isActive) {

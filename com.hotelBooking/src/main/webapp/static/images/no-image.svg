@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
+  <rect width="800" height="450" fill="#f1f5f9"/>
+  <g fill="none" stroke="#94a3b8" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+    <path d="M310 270V160l90-55 90 55v110"/>
+    <path d="M280 270h240M350 270v-65h100v65M360 160h1m39 0h1m39 0h1"/>
+  </g>
+  <text x="400" y="340" fill="#64748b" font-family="Arial,sans-serif" font-size="24" text-anchor="middle">Chưa có ảnh</text>
+</svg>

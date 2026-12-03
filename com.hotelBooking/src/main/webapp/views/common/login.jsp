@@ -109,7 +109,7 @@
 											<a href="${pageContext.request.contextPath}/auth/google"
 												class="auth-btn auth-btn--google"
 												style="background-color: white; color: #757575; border: 1px solid #ddd; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 500;">
-												<img src="https://developers.google.com/identity/images/g-logo.png"
+												<img src="${pageContext.request.contextPath}/static/images/google-g-logo.png"
 													alt="Google logo" style="width: 20px; height: 20px;">
 												Đăng nhập bằng Google
 											</a>
