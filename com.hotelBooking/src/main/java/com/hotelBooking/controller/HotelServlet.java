@@ -83,7 +83,7 @@ public class HotelServlet extends HttpServlet {
 
 
 		if (checkIn != null && checkOut != null && !checkOut.isAfter(checkIn)) {
-			checkOut = null; 
+			checkOut = null;
 		}
 
 		// ── Query ─────────────────────────────────────────────
@@ -186,9 +186,15 @@ public class HotelServlet extends HttpServlet {
 		// (tránh hiển thị phòng đã có booking trong khoảng ngày đó)
 		LocalDate checkIn  = ValidationUtil.parseDate(req.getParameter("checkIn"));
 		LocalDate checkOut = ValidationUtil.parseDate(req.getParameter("checkOut"));
-		if (checkIn == null)  checkIn  = LocalDate.now();
-		if (checkOut == null) checkOut = checkIn.plusDays(1);
-		if (!checkOut.isAfter(checkIn)) checkOut = checkIn.plusDays(1);
+		if (checkIn == null) {
+			checkIn  = LocalDate.now();
+		}
+		if (checkOut == null) {
+			checkOut = checkIn.plusDays(1);
+		}
+		if (!checkOut.isAfter(checkIn)) {
+			checkOut = checkIn.plusDays(1);
+		}
 
 		com.hotelBooking.dao.RoomDAO rDAO = new com.hotelBooking.dao.RoomDAO();
 		// Dùng query có JOIN bookings để loại trừ phòng đã đặt trong khoảng ngày

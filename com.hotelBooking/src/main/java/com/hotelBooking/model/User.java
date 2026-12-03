@@ -17,7 +17,7 @@ public class User {
 	private int id;
 	private String fullName;
 	private String email;
-	private String passwordHash; 
+	private String passwordHash;
 	private String phone;
 	private String avatarUrl;
 	private Role role;

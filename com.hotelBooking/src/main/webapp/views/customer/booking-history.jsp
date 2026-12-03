@@ -181,7 +181,7 @@
 												<div class="bh-card__img">
 													<c:choose>
 														<c:when test="${not empty booking.roomTypePrimaryImage}">
-															<img src="${pageContext.request.contextPath}/${booking.roomTypePrimaryImage}"
+															<img src="${pageContext.request.contextPath}${booking.roomTypePrimaryImage}"
 																alt="<c:out value='${booking.roomTypeName}'/>"
 																loading="lazy">
 														</c:when>

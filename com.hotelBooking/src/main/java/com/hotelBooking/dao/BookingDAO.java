@@ -102,7 +102,7 @@ public class BookingDAO {
 	}
 
 	// ==========================================================
-	// TẠO BOOKING MỚI 
+	// TẠO BOOKING MỚI
 	// ==========================================================
 
 	public Booking create(Booking booking) {

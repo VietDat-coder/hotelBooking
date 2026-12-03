@@ -68,6 +68,9 @@
 											<form method="post" action="${pageContext.request.contextPath}/auth/login"
 												novalidate id="loginForm" class="auth-form">
 
+												<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+												<input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+
 												<c:if test="${not empty param.redirect}">
 													<input type="hidden" name="redirect" value="${param.redirect}">
 												</c:if>

@@ -46,7 +46,7 @@ public class EmailUtil {
 			message.setFrom(new InternetAddress(SENDER_EMAIL, "HotelBooking System"));
 			message.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail));
 			message.setSubject(subject);
-			message.setContent(body, "text/html; charset=utf-8"); 
+			message.setContent(body, "text/html; charset=utf-8");
 
 			Transport.send(message);
 			isSent = true;

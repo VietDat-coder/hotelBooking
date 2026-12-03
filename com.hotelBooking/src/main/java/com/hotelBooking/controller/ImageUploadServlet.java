@@ -85,6 +85,17 @@ public class ImageUploadServlet extends HttpServlet {
 			resp.sendError(400);
 			return;
 		}
+		String resourcePath = "/static/images/hotel-images" + pathInfo.replace('\\', '/');
+		String fileName = resourcePath.substring(resourcePath.lastIndexOf('/') + 1);
+		String mime = getServletContext().getMimeType(fileName);
+		try (InputStream input = getServletContext().getResourceAsStream(resourcePath)) {
+			if (input != null) {
+				resp.setContentType(mime != null ? mime : "application/octet-stream");
+				Files.copy(input, resp.getOutputStream());
+				return;
+			}
+		}
+
 		// Strip leading '/' – nếu để nguyên thì new File(parent, "\sub") trên Windows
 		// sẽ được resolve thành absolute path (root drive), không phải relative to
 		// parent.
@@ -94,7 +105,6 @@ public class ImageUploadServlet extends HttpServlet {
 			resp.sendError(404);
 			return;
 		}
-		String mime = getServletContext().getMimeType(file.getName());
 		resp.setContentType(mime != null ? mime : "application/octet-stream");
 		resp.setContentLengthLong(file.length());
 		java.nio.file.Files.copy(file.toPath(), resp.getOutputStream());

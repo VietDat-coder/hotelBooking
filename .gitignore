@@ -1,32 +1,48 @@
-# === Maven Build Output ===
-target/
-pom.xml.tag
-pom.xml.releaseBackup
-pom.xml.versionsBackup
-pom.xml.next
-release.properties
+# Secrets and machine-specific configuration
+.env
+.env.*
+!.env.example
+**/db.properties
+**/secrets.properties
+**/credentials.properties
+**/*-local.properties
+**/*.local.properties
+*.key
+*.pem
+*.p12
+*.jks
 
-# === Bảo mật Database (chỉ ẩn file chứa mật khẩu thật, GIỮ LẠI file mẫu) ===
-**/src/main/resources/db.properties
-db.properties
-!**/db.properties.example
-
-# === Java Compiled & Log Files ===
-*.class
+# Build and deployment output
+**/target/
+**/build/
+**/out/
+**/bin/
 *.war
 *.ear
 *.log
-hs_err_pid*
 
-# === IDE Metadata ===
+# IDE and workspace metadata
+.metadata/
 .idea/
-*.iml
 .settings/
+.vscode/
+Servers/
+*.iml
 .classpath
 .project
 .factorypath
 
-# === Hệ điều hành ===
-.DS_Store
+# Runtime uploads and operating-system files
+uploads/
+/hotel-images/
+/webcontent/hotel-images/
+# Bundled hotel and room photos are versioned with the web application.
+!com.hotelBooking/src/main/webapp/static/images/hotel-images/
+!com.hotelBooking/src/main/webapp/static/images/hotel-images/**
 Thumbs.db
+.DS_Store
 desktop.ini
+
+# Agent skill
+.agents
+.github

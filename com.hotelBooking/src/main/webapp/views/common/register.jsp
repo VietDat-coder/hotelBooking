@@ -61,6 +61,9 @@
 										<form method="post" action="${pageContext.request.contextPath}/auth/register"
 											novalidate id="registerForm" class="auth-form">
 
+											<input type="hidden" name="_csrf" value="<c:out value='${csrfToken}'/>">
+											<input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+
 											<%-- Two-col grid for name + email --%>
 												<div class="auth-form__grid">
 

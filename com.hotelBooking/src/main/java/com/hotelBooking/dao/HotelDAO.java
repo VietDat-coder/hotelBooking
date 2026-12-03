@@ -463,7 +463,7 @@ public class HotelDAO {
 	}
 
 	// ==========================================================
-	// CHATBOT – LẤY DỮ LIỆU CONTEXT CHO AI 
+	// CHATBOT – LẤY DỮ LIỆU CONTEXT CHO AI
 	// ==========================================================
 
 	public String getChatbotContext() {
@@ -493,8 +493,9 @@ public class HotelDAO {
 
 
 				if (hotelId != currentHotelId) {
-					if (hotelCount >= 15)
+					if (hotelCount >= 15) {
 						break;
+					}
 					currentHotelId = hotelId;
 					hotelCount++;
 

@@ -43,7 +43,7 @@ public class UserDAO {
 	// ==========================================================
 
 	public int register(User user) {
-		
+
 		String hashed = BCrypt.hashpw(user.getPasswordHash(), BCrypt.gensalt(12));
 
 		String sql = "INSERT INTO users (full_name, email, password_hash, phone, role, status, email_verified) "
@@ -56,7 +56,7 @@ public class UserDAO {
 			ps.setString(2, user.getEmail().trim().toLowerCase());
 			ps.setString(3, hashed);
 			ps.setString(4, user.getPhone());
-			ps.setString(5, user.getRole().name()); 
+			ps.setString(5, user.getRole().name());
 			ps.setString(6, User.Status.ACTIVE.name());
 			ps.setBoolean(7, false);
 

@@ -28,7 +28,7 @@ public class AuthServlet extends HttpServlet {
 
 		if (uri.endsWith("/logout")) {
 			handleLogout(req, resp);
-			
+
 		} else if (uri.endsWith("/register")) {
 			if (isLoggedIn(req)) {
 				resp.sendRedirect(getHome(req));
@@ -100,12 +100,12 @@ public class AuthServlet extends HttpServlet {
 			return;
 		}
 
-		
+
 		HttpSession old = req.getSession(false);
 		if (old != null) {
-			old.invalidate(); 
+			old.invalidate();
 		}
-		HttpSession session = req.getSession(true); 
+		HttpSession session = req.getSession(true);
 		session.setAttribute("loggedUser", user);
 		session.setMaxInactiveInterval(30 * 60); // 30 phút
 
@@ -147,7 +147,7 @@ public class AuthServlet extends HttpServlet {
 		if (!ValidationUtil.isValidPassword(password)) {
 			err.append("Mật khẩu tối thiểu 8 ký tự, gồm chữ và số. ");
 		}
-		if (!password.equals(confirm)) {
+		if (password == null || !password.equals(confirm)) {
 			err.append("Xác nhận mật khẩu không khớp. ");
 		}
 		if (phone != null && !phone.isEmpty() && !ValidationUtil.isValidPhone(phone)) {
@@ -158,7 +158,7 @@ public class AuthServlet extends HttpServlet {
 		try {
 			role = User.Role.valueOf(roleStr);
 			if (role == User.Role.ADMIN) {
-				role = User.Role.CUSTOMER; 
+				role = User.Role.CUSTOMER;
 			}
 		} catch (Exception e) {
 			role = User.Role.CUSTOMER;

@@ -86,7 +86,7 @@
 														<c:choose>
 															<c:when test="${not empty roomImages}">
 																<div class="rd-gallery__main" id="rdGalleryMain">
-																	<img src="${pageContext.request.contextPath}/${roomImages[0]['imageUrl']}"
+																	<img src="${pageContext.request.contextPath}${roomImages[0]['imageUrl']}"
 																		alt="<c:out value='${roomType.name}'/>"
 																		class="rd-gallery__main-img" id="rdMainImg"
 																		onerror="this.src='https://via.placeholder.com/800x450?text=No+Image'">
@@ -102,8 +102,8 @@
 																			varStatus="st">
 																			<div class="rd-gallery__thumb ${st.index == 0 ? 'rd-gallery__thumb--active' : ''}"
 																				id="thumb${st.index}"
-																				onclick="selectThumb(this, '${pageContext.request.contextPath}/${img['imageUrl']}')">
-																				<img src="${pageContext.request.contextPath}/${img['imageUrl']}"
+																				onclick="selectThumb(this, '${pageContext.request.contextPath}${img['imageUrl']}')">
+																				<img src="${pageContext.request.contextPath}${img['imageUrl']}"
 																					alt="Ảnh ${st.index + 1}"
 																					loading="lazy"
 																					onerror="this.closest('.rd-gallery__thumb').style.display='none'">
@@ -114,7 +114,7 @@
 															</c:when>
 															<c:when test="${not empty roomType.primaryImage}">
 																<div class="rd-gallery__main" id="rdGalleryMain">
-																	<img src="${pageContext.request.contextPath}/${roomType.primaryImage}"
+																	<img src="${pageContext.request.contextPath}${roomType.primaryImage}"
 																		alt="<c:out value='${roomType.name}'/>"
 																		class="rd-gallery__main-img" id="rdMainImg"
 																		onerror="this.src='https://via.placeholder.com/800x450?text=No+Image'">

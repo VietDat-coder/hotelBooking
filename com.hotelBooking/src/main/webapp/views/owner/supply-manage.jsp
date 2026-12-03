@@ -127,7 +127,7 @@
 																<div class="sp-room-card__img">
 																	<c:choose>
 																		<c:when test="${not empty rt.primaryImage}">
-																			<img src="${pageContext.request.contextPath}/${rt.primaryImage}"
+																			<img src="${pageContext.request.contextPath}${rt.primaryImage}"
 																				alt="<c:out value='${rt.name}'/>">
 																		</c:when>
 																		<c:otherwise>

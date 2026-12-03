@@ -21,7 +21,7 @@ public class Hotel {
 	private BigDecimal latitude;
 	private BigDecimal longitude;
 	private int starRating; // 1-5
-	private BigDecimal avgRating; 
+	private BigDecimal avgRating;
 	private int reviewCount;
 	private Status status;
 	private boolean autoAccept;
@@ -32,10 +32,10 @@ public class Hotel {
 	private LocalDateTime updatedAt;
 
 	// ── Join fields ───────
-	private String ownerName; 
-	private String areaName; 
-	private String primaryImage; 
-	private BigDecimal minPrice; 
+	private String ownerName;
+	private String areaName;
+	private String primaryImage;
+	private BigDecimal minPrice;
 
 	// ── Constructor ───────────────────────────────────────────
 	public Hotel() {

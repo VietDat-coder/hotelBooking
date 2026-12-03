@@ -179,8 +179,8 @@ public class GoogleAuthServlet extends HttpServlet {
 
 	private String getBaseUrl(HttpServletRequest req) {
 		String scheme = req.getScheme();
-		String serverName = req.getServerName(); 
-		int serverPort = req.getServerPort(); 
+		String serverName = req.getServerName();
+		int serverPort = req.getServerPort();
 
 		StringBuilder url = new StringBuilder();
 		url.append(scheme).append("://").append(serverName);

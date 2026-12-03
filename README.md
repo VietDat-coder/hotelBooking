@@ -166,7 +166,7 @@ $env:HOTELBOOK_DB_PASSWORD = "MAT_KHAU_MYSQL_LOCAL"
 $env:HOTELBOOK_DB_URL = "jdbc:mysql://localhost:3306/hotel_booking?useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Ho_Chi_Minh&useSSL=false&allowPublicKeyRetrieval=true"
 ```
 
-Cấu hình được đọc theo thứ tự: **Java system properties → environment variables → giá trị mặc định trong file cấu hình**. Ví dụ system property `-Dhotelbook.db.username=hotel_app` tương ứng với `HOTELBOOK_DB_USERNAME`.
+Cấu hình được đọc theo thứ tự: **Java system properties → environment variables → `secrets.properties` → giá trị mặc định**. Ví dụ system property `-Dhotelbook.db.username=hotel_app` tương ứng với `HOTELBOOK_DB_USERNAME`.
 
 ### Tích hợp tùy chọn
 
@@ -199,6 +199,8 @@ $env:HOTELBOOK_VNPAY_HASH_SECRET = "KHOA_SANDBOX"
 ### Thư mục lưu ảnh upload (`HOTELBOOK_UPLOAD_DIR`)
 
 Mặc định ứng dụng lưu ảnh phòng và khách sạn tại `${user.home}/hotelbook-uploads` (ví dụ `C:\Users\<TenUser>\hotelbook-uploads`) để chạy được trên mọi máy mà không phụ thuộc đường dẫn ổ đĩa.
+
+Các ảnh phòng/khách sạn mẫu được đóng gói cùng ứng dụng tại `com.hotelBooking/src/main/webapp/static/images/hotel-images` và được phục vụ qua URL `/hotel-images/...`, nên không phụ thuộc đường dẫn ổ đĩa hay tên tài khoản Windows. Ảnh upload mới vẫn nằm trong `HOTELBOOK_UPLOAD_DIR`; để chia sẻ chúng giữa các máy, cần dùng thư mục lưu trữ dùng chung hoặc chuyển/copy ảnh vào thư mục ảnh tĩnh và phân phối cùng mã nguồn.
 
 Nếu cả nhóm muốn lưu ảnh vào thư mục `webcontent/hotel-images` nằm trong thư mục dự án (đã được `.gitignore` bỏ qua, không đẩy ảnh lên Git):
 

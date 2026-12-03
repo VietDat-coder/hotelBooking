@@ -81,7 +81,7 @@ public class ChatbotServlet extends HttpServlet {
 			payload.addProperty("temperature", 0.5);
 
 			JsonArray messages = new JsonArray();
-			
+
 			JsonObject systemMsg = new JsonObject();
 			systemMsg.addProperty("role", "system");
 			systemMsg.addProperty("content", systemPrompt);

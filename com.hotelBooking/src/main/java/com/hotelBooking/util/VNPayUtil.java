@@ -1,8 +1,8 @@
 package com.hotelBooking.util;
 
-import java.net.URLEncoder;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -24,7 +24,7 @@ public final class VNPayUtil {
 	private static final String VNP_COMMAND = "pay";
 	private static final String VNP_CURR_CODE = "VND";
 	private static final String VNP_LOCALE = "vn";
-	
+
 	private VNPayUtil() {
 	}
 
@@ -96,7 +96,7 @@ public final class VNPayUtil {
 		params.put("vnp_Version", VNP_VERSION);
 		params.put("vnp_Command", VNP_COMMAND);
 		params.put("vnp_TmnCode", VNP_TMN_CODE);
-		params.put("vnp_Amount", String.valueOf(amount * 100)); 
+		params.put("vnp_Amount", String.valueOf(amount * 100));
 		params.put("vnp_CurrCode", VNP_CURR_CODE);
 		params.put("vnp_TxnRef", txnRef);
 		params.put("vnp_OrderInfo", orderInfo);

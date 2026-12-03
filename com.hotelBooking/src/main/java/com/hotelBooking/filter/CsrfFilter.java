@@ -19,7 +19,9 @@ import javax.servlet.http.HttpSession;
 public class CsrfFilter implements Filter {
 
 	private static final String SESSION_TOKEN = CsrfFilter.class.getName() + ".token";
-	private static final String REQUEST_TOKEN = "csrfToken";
+	private static final String REQUEST_ATTRIBUTE = "csrfToken";
+	private static final String REQUEST_PARAMETER = "_csrf";
+	private static final String LEGACY_REQUEST_PARAMETER = "csrfToken";
 	private static final SecureRandom RANDOM = new SecureRandom();
 
 	@Override
@@ -41,7 +43,7 @@ public class CsrfFilter implements Filter {
 			token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
 			session.setAttribute(SESSION_TOKEN, token);
 		}
-		httpRequest.setAttribute(REQUEST_TOKEN, token);
+		httpRequest.setAttribute(REQUEST_ATTRIBUTE, token);
 
 		if ("GET".equalsIgnoreCase(method) || "HEAD".equalsIgnoreCase(method) || "OPTIONS".equalsIgnoreCase(method)) {
 			chain.doFilter(request, response);
@@ -63,7 +65,10 @@ public class CsrfFilter implements Filter {
 		String expected = (String) session.getAttribute(SESSION_TOKEN);
 		String submitted = request.getHeader("X-CSRF-Token");
 		if (submitted == null || submitted.isEmpty()) {
-			submitted = request.getParameter(REQUEST_TOKEN);
+			submitted = request.getParameter(REQUEST_PARAMETER);
+		}
+		if (submitted == null || submitted.isEmpty()) {
+			submitted = request.getParameter(LEGACY_REQUEST_PARAMETER);
 		}
 		if (expected == null || submitted == null) {
 			return false;
