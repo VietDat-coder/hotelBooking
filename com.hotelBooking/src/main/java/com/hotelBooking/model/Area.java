@@ -14,6 +14,7 @@ public class Area {
 	private String province; // Tỉnh/Thành phố
 	private String description;
 	private LocalDateTime createdAt;
+	private int hotelCount;
 
 	public Area() {
 	}
@@ -71,5 +72,13 @@ public class Area {
 
 	public void setCreatedAt(LocalDateTime createdAt) {
 		this.createdAt = createdAt;
+	}
+
+	public int getHotelCount() {
+		return hotelCount;
+	}
+
+	public void setHotelCount(int hotelCount) {
+		this.hotelCount = hotelCount;
 	}
 }

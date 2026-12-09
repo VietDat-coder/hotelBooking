@@ -57,6 +57,12 @@
 											<c:catch var="mainError">
 												<%-- ── LEFT: Main Content ── --%>
 													<div class="hd-main" id="hdMain">
+														<nav class="bk-detail-tabs" aria-label="Điều hướng chi tiết chỗ nghỉ">
+															<a href="#hdHeader" class="bk-detail-tab bk-detail-tab--active">Tổng quan</a>
+															<a href="#hotelAmenities" class="bk-detail-tab">Tiện nghi</a>
+															<a href="#roomListSection" class="bk-detail-tab">Thông tin &amp; giá phòng</a>
+															<a href="#reviewsSection" class="bk-detail-tab">Đánh giá của khách (<c:out value="${totalReviews}" />)</a>
+														</nav>
 
 														<%-- ── HOTEL HEADER ── --%>
 															<div class="hd-header" id="hdHeader">
@@ -181,7 +187,15 @@
 																				<c:when test="${not empty hotelImages}">
 																					<div class="hd-gallery__main"
 																						id="galleryMain">
-																						<img src="${pageContext.request.contextPath}${hotelImages[0].imageUrl}"
+																						<c:choose>
+																							<c:when test="${fn:startsWith(hotelImages[0].imageUrl, 'http')}">
+																								<c:set var="mainImgSrc" value="${hotelImages[0].imageUrl}" />
+																							</c:when>
+																							<c:otherwise>
+																								<c:set var="mainImgSrc" value="${pageContext.request.contextPath}${hotelImages[0].imageUrl}" />
+																							</c:otherwise>
+																						</c:choose>
+																						<img src="${mainImgSrc}"
 																							alt="<c:out value='${hotel.name}'/>"
 																							class="hd-gallery__main-img"
 																							id="galleryMainImg"
@@ -207,11 +221,19 @@
 																									items="${hotelImages}"
 																									varStatus="st"
 																									begin="1" end="3">
+																									<c:choose>
+																										<c:when test="${fn:startsWith(img.imageUrl, 'http')}">
+																											<c:set var="thumbImgSrc" value="${img.imageUrl}" />
+																										</c:when>
+																										<c:otherwise>
+																											<c:set var="thumbImgSrc" value="${pageContext.request.contextPath}${img.imageUrl}" />
+																										</c:otherwise>
+																									</c:choose>
 																									<div class="hd-gallery__thumb"
 																										id="galleryThumb${st.index}"
-																										onclick="document.getElementById('galleryMainImg').src='${pageContext.request.contextPath}${img.imageUrl}'"
+																										onclick="document.getElementById('galleryMainImg').src='${thumbImgSrc}'"
 																										style="cursor: pointer;">
-																										<img src="${pageContext.request.contextPath}${img.imageUrl}"
+																										<img src="${thumbImgSrc}"
 																											alt="Ảnh ${st.index + 1}"
 																											loading="lazy"
 																											onload="this.classList.add('loaded')"
@@ -237,8 +259,16 @@
 										</c:when>
 										<%-- Chỉ có primaryImage (chưa có trong bảng hotel_images) --%>
 											<c:when test="${not empty hotel.primaryImage}">
+												<c:choose>
+													<c:when test="${fn:startsWith(hotel.primaryImage, 'http')}">
+														<c:set var="primaryImgSrc" value="${hotel.primaryImage}" />
+													</c:when>
+													<c:otherwise>
+														<c:set var="primaryImgSrc" value="${pageContext.request.contextPath}${hotel.primaryImage}" />
+													</c:otherwise>
+												</c:choose>
 												<div class="hd-gallery__main" id="galleryMain">
-													<img src="${pageContext.request.contextPath}${hotel.primaryImage}"
+													<img src="${primaryImgSrc}"
 														alt="<c:out value='${hotel.name}'/>"
 														class="hd-gallery__main-img" id="galleryMainImg" loading="eager"
 														onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
@@ -272,38 +302,32 @@
 												</div>
 											</c:if>
 
-											<%-- ── AMENITIES HIGHLIGHT ── --%>
+											<%-- Amenities from DB hotel_amenities --%>
 												<div class="hd-section" id="hotelAmenities">
 													<h2 class="hd-section__title">
-														<i class="fa-solid fa-star"></i> Tiện ích nổi bật
+														<i class="fa-solid fa-star"></i> Các tiện nghi được ưa chuộng nhất
 													</h2>
 													<div class="hd-amenities" id="amenitiesGrid">
-														<div class="hd-amenity" id="amenityWifi">
-															<i class="fa-solid fa-wifi"></i> <span>Wi-Fi miễn phí</span>
-														</div>
-														<div class="hd-amenity" id="amenityAC">
-															<i class="fa-solid fa-snowflake"></i> <span>Điều hòa</span>
-														</div>
-														<div class="hd-amenity" id="amenityParking">
-															<i class="fa-solid fa-square-parking"></i> <span>Bãi đỗ
-																xe</span>
-														</div>
-														<div class="hd-amenity" id="amenityBreakfast">
-															<i class="fa-solid fa-mug-hot"></i> <span>Bữa sáng</span>
-														</div>
-														<div class="hd-amenity" id="amenityPool">
-															<i class="fa-solid fa-person-swimming"></i> <span>Hồ
-																bơi</span>
-														</div>
-														<div class="hd-amenity" id="amenityGym">
-															<i class="fa-solid fa-dumbbell"></i> <span>Phòng gym</span>
-														</div>
-														<div class="hd-amenity" id="amenityRestaurant">
-															<i class="fa-solid fa-utensils"></i> <span>Nhà hàng</span>
-														</div>
-														<div class="hd-amenity" id="amenityElevator">
-															<i class="fa-solid fa-elevator"></i> <span>Thang máy</span>
-														</div>
+														<c:choose>
+															<c:when test="${not empty amenities}">
+																<c:forEach var="amen" items="${amenities}">
+																	<div class="hd-amenity">
+																		<i class="fa-solid fa-circle-check" style="color: var(--bk-green);"></i>
+																		<span><c:out value="${amen}" /></span>
+																	</div>
+																</c:forEach>
+															</c:when>
+															<c:otherwise>
+																<div class="hd-amenity">
+																	<i class="fa-solid fa-wifi" style="color: var(--bk-green);"></i>
+																	<span>WiFi miễn phí</span>
+																</div>
+																<div class="hd-amenity">
+																	<i class="fa-solid fa-concierge-bell" style="color: var(--bk-green);"></i>
+																	<span>Lễ tân phục vụ chu đáo</span>
+																</div>
+															</c:otherwise>
+														</c:choose>
 													</div>
 												</div>
 
@@ -414,7 +438,15 @@
 																									<c:choose>
 																										<c:when
 																											test="${not empty room.primaryImage}">
-																											<img src="${pageContext.request.contextPath}${room.primaryImage}"
+																											<c:choose>
+																												<c:when test="${fn:startsWith(room.primaryImage, 'http')}">
+																													<c:set var="roomImgSrc" value="${room.primaryImage}" />
+																												</c:when>
+																												<c:otherwise>
+																													<c:set var="roomImgSrc" value="${pageContext.request.contextPath}${room.primaryImage}" />
+																												</c:otherwise>
+																											</c:choose>
+																											<img src="${roomImgSrc}"
 																												alt="<c:out value='${room.name}'/>"
 																												loading="lazy"
 																												onload="this.classList.add('loaded')"

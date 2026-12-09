@@ -23,7 +23,9 @@ public class AreaDAO {
 
 	public List<Area> findAll() {
 		List<Area> list = new ArrayList<>();
-		String sql = "SELECT id, name, slug, province, description, created_at " + "FROM areas ORDER BY name ASC";
+		String sql = "SELECT a.id, a.name, a.slug, a.province, a.description, a.created_at, "
+				+ "(SELECT COUNT(*) FROM hotels h WHERE h.area_id = a.id AND h.status = 'ACTIVE') AS hotel_count "
+				+ "FROM areas a ORDER BY a.name ASC";
 
 		try (Connection conn = DBConnection.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql);
@@ -36,6 +38,7 @@ public class AreaDAO {
 				a.setSlug(rs.getString("slug"));
 				a.setProvince(rs.getString("province"));
 				a.setDescription(rs.getString("description"));
+				a.setHotelCount(rs.getInt("hotel_count"));
 				Timestamp ts = rs.getTimestamp("created_at");
 				if (ts != null) {
 					a.setCreatedAt(ts.toLocalDateTime());
@@ -44,7 +47,7 @@ public class AreaDAO {
 			}
 
 		} catch (SQLException e) {
-			LOGGER.log(Level.SEVERE, "findAll() areas thất bại", e);
+			LOGGER.log(Level.SEVERE, "findAll() areas failed", e);
 		}
 		return list;
 	}

@@ -3,6 +3,7 @@ package com.hotelBooking.controller;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -24,8 +25,7 @@ import com.hotelBooking.model.RoomType;
 import com.hotelBooking.model.User;
 import com.hotelBooking.util.ValidationUtil;
 
-
-@WebServlet(name = "HotelServlet", urlPatterns = { "/hotels", "/hotels/detail", "/hotels/rooms" })
+@WebServlet(name = "HotelServlet", urlPatterns = { "/home", "/hotels", "/hotels/detail", "/hotels/rooms" })
 public class HotelServlet extends HttpServlet {
 
 	private static final int PAGE_SIZE = 8;
@@ -43,13 +43,31 @@ public class HotelServlet extends HttpServlet {
 
 		String uri = req.getRequestURI();
 
-		if (uri.endsWith("/detail")) {
+		if (uri.endsWith("/home")) {
+			showHome(req, resp);
+		} else if (uri.endsWith("/detail")) {
 			showDetail(req, resp);
 		} else if (uri.endsWith("/rooms")) {
 			getAvailableRooms(req, resp);
 		} else {
 			showList(req, resp);
 		}
+	}
+
+	private void showHome(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		LocalDate checkIn = LocalDate.now();
+		LocalDate checkOut = checkIn.plusDays(1);
+
+		List<Hotel> favoriteHotels = hotelDAO.findMostFavorite(4);
+		int totalHotelsCount = hotelDAO.countSearch(0, null, null, 0, 0, null);
+
+		req.setAttribute("areas", areaDAO.findAll());
+		req.setAttribute("favoriteHotels", favoriteHotels);
+		req.setAttribute("totalHotelsCount", totalHotelsCount);
+		req.setAttribute("checkIn", checkIn.toString());
+		req.setAttribute("checkOut", checkOut.toString());
+
+		req.getRequestDispatcher("/views/customer/home.jsp").forward(req, resp);
 	}
 
 	// ── DANH SÁCH KHÁCH SẠN ──────────────────────────────────
@@ -81,7 +99,6 @@ public class HotelServlet extends HttpServlet {
 		LocalDate checkIn = ValidationUtil.parseDate(req.getParameter("checkIn"));
 		LocalDate checkOut = ValidationUtil.parseDate(req.getParameter("checkOut"));
 
-
 		if (checkIn != null && checkOut != null && !checkOut.isAfter(checkIn)) {
 			checkOut = null;
 		}
@@ -93,8 +110,16 @@ public class HotelServlet extends HttpServlet {
 		int totalCount = hotelDAO.countSearch(areaId, minPrice, maxPrice, minRating, minStars, keyword);
 		int totalPages = (int) Math.ceil((double) totalCount / PAGE_SIZE);
 
-		// ── Set attributes cho JSP ────────────────────────────
+		List<Integer> hotelIds = new ArrayList<>();
+		for (Hotel h : hotels) {
+			hotelIds.add(h.getId());
+		}
+		Map<Integer, List<String>> hotelAmenitiesMap = hotelDAO.findAmenitiesByHotelIds(hotelIds);
+		List<Hotel> favoriteHotels = hotelDAO.findMostFavorite(4);
+
 		req.setAttribute("hotels", hotels);
+		req.setAttribute("hotelAmenitiesMap", hotelAmenitiesMap);
+		req.setAttribute("favoriteHotels", favoriteHotels);
 		req.setAttribute("areas", areaDAO.findAll());
 		req.setAttribute("totalCount", totalCount);
 		req.setAttribute("totalPages", totalPages);
@@ -134,7 +159,6 @@ public class HotelServlet extends HttpServlet {
 			return;
 		}
 
-
 		LocalDate checkIn = ValidationUtil.parseDate(req.getParameter("checkIn"));
 		LocalDate checkOut = ValidationUtil.parseDate(req.getParameter("checkOut"));
 
@@ -164,8 +188,11 @@ public class HotelServlet extends HttpServlet {
 		// Load owner info (tên, sđt, email)
 		User hotelOwner = userDAO.findById(hotel.getOwnerId());
 
+		List<String> amenities = hotelDAO.findAmenitiesByHotelId(hotelId);
+
 		// Truyền vào JSP
 		req.setAttribute("hotel", hotel);
+		req.setAttribute("amenities", amenities);
 		req.setAttribute("roomTypes", roomTypes);
 		req.setAttribute("hotelImages", hotelImages);
 		req.setAttribute("checkIn", checkIn.toString());

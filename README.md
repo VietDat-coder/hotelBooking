@@ -4,7 +4,7 @@ HotelBook là ứng dụng đặt phòng khách sạn viết bằng Java, Servle
 
 ## 1. Công nghệ và yêu cầu
 
-- JDK 11.
+- JDK 17.
 - Apache Maven 3.8 trở lên.
 - MySQL Server 8.0 trở lên; khuyến nghị MySQL 8.0.16+.
 - Apache Tomcat 8.5 cho cấu hình hiện tại của dự án.

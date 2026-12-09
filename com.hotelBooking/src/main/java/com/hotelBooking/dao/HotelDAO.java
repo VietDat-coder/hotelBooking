@@ -9,7 +9,9 @@ import java.sql.Statement;
 import java.sql.Time;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -460,6 +462,58 @@ public class HotelDAO {
 		}
 
 		return h;
+	}
+
+	public List<String> findAmenitiesByHotelId(int hotelId) {
+		List<String> amenities = new ArrayList<>();
+		String sql = "SELECT DISTINCT amenity_name FROM hotel_amenities WHERE hotel_id = ? ORDER BY id ASC";
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, hotelId);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					String name = rs.getString("amenity_name");
+					if (name != null && !name.trim().isEmpty()) {
+						amenities.add(name.trim());
+					}
+				}
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "findAmenitiesByHotelId() failed hotelId=" + hotelId, e);
+		}
+		return amenities;
+	}
+
+	public Map<Integer, List<String>> findAmenitiesByHotelIds(List<Integer> hotelIds) {
+		Map<Integer, List<String>> result = new LinkedHashMap<>();
+		if (hotelIds == null || hotelIds.isEmpty()) {
+			return result;
+		}
+		StringBuilder placeholders = new StringBuilder();
+		for (int i = 0; i < hotelIds.size(); i++) {
+			if (i > 0) {
+				placeholders.append(",");
+			}
+			placeholders.append("?");
+		}
+		String sql = "SELECT DISTINCT hotel_id, amenity_name FROM hotel_amenities WHERE hotel_id IN ("
+				+ placeholders.toString() + ") ORDER BY hotel_id ASC, id ASC";
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			for (int i = 0; i < hotelIds.size(); i++) {
+				ps.setInt(i + 1, hotelIds.get(i));
+			}
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					int hId = rs.getInt("hotel_id");
+					String name = rs.getString("amenity_name");
+					if (name != null && !name.trim().isEmpty()) {
+						result.computeIfAbsent(hId, k -> new ArrayList<>()).add(name.trim());
+					}
+				}
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "findAmenitiesByHotelIds() failed", e);
+		}
+		return result;
 	}
 
 	// ==========================================================

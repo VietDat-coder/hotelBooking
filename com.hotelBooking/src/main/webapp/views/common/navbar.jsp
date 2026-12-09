@@ -6,7 +6,7 @@
 				<div class="hb-navbar__inner">
 
 					<%-- LOGO --%>
-						<a href="${pageContext.request.contextPath}/hotels" class="hb-navbar__brand" id="navBrand">
+						<a href="${pageContext.request.contextPath}/home" class="hb-navbar__brand" id="navBrand">
 							<span class="hb-navbar__brand-icon"><i class="fa-solid fa-hotel"></i></span>
 							<span class="hb-navbar__brand-text">Hotel<span
 									class="hb-navbar__brand-accent">Book</span></span>
@@ -14,10 +14,15 @@
 
 						<%-- DESKTOP NAV LINKS --%>
 							<div class="hb-navbar__nav" id="navLinks">
+								<a href="${pageContext.request.contextPath}/home"
+									class="hb-navbar__nav-link ${fn:endsWith(pageContext.request.requestURI, '/home.jsp') ? 'hb-navbar__nav-link--active' : ''}" id="navHome">
+									<i class="fa-solid fa-house"></i>
+									<span>Trang chủ</span>
+								</a>
 								<a href="${pageContext.request.contextPath}/hotels"
-									class="hb-navbar__nav-link hb-navbar__nav-link--active" id="navHotels">
+									class="hb-navbar__nav-link ${!fn:endsWith(pageContext.request.requestURI, '/home.jsp') ? 'hb-navbar__nav-link--active' : ''}" id="navHotels">
 									<i class="fa-solid fa-bed"></i>
-									<span>Lưu trú</span>
+									<span>Khách sạn</span>
 								</a>
 							</div>
 
