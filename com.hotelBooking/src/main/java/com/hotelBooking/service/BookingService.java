@@ -121,7 +121,7 @@ public class BookingService {
 
 		int newId;
 		if (autoAccept) {
-			LOGGER.info("Hotel auto_accept=1 → createAndConfirm() bypass triggers.");
+			LOGGER.info("Hotel auto_accept=1 → createAndConfirm().");
 			newId = bookingDAO.createAndConfirm(booking);
 		} else {
 			newId = bookingDAO.createPending(booking);

@@ -1141,6 +1141,182 @@ body {
 }
 
 /* Responsive */
+.bk-stay-types {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.bk-stay-type {
+	min-height: 184px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 8px;
+	border: 1px solid var(--bk-border);
+	border-radius: var(--bk-radius);
+	background: var(--bk-paper);
+	color: var(--bk-ink);
+	text-decoration: none;
+	box-shadow: 0 4px 14px rgba(15, 41, 66, 0.05);
+	transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+.bk-stay-type:hover {
+	transform: translateY(-3px);
+	border-color: var(--bk-teal);
+	box-shadow: var(--bk-shadow-hover);
+	color: var(--bk-ink);
+}
+
+.bk-stay-type__icon {
+	width: 44px;
+	height: 44px;
+	display: grid;
+	place-items: center;
+	border-radius: 14px;
+	background: #e8f7f5;
+	color: var(--bk-teal);
+	font-size: 1.15rem;
+}
+
+.bk-stay-type__name {
+	font-size: 1.02rem;
+	font-weight: 800;
+}
+
+.bk-stay-type__desc {
+	color: var(--bk-muted);
+	font-size: .85rem;
+	line-height: 1.5;
+}
+
+.bk-stay-type__link {
+	margin-top: auto;
+	color: var(--bk-blue);
+	font-size: .84rem;
+	font-weight: 700;
+}
+
+.bk-budget-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.bk-budget-card {
+	position: relative;
+	min-height: 180px;
+	padding: 22px;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 9px;
+	border-radius: var(--bk-radius);
+	color: var(--bk-ink);
+	text-decoration: none;
+	transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.bk-budget-card:hover {
+	transform: translateY(-3px);
+	box-shadow: var(--bk-shadow-hover);
+	color: inherit;
+}
+
+.bk-budget-card--soft {
+	background: #f0f7f4;
+	border: 1px solid #d6ebe1;
+}
+
+.bk-budget-card--blue {
+	background: #edf4ff;
+	border: 1px solid #d5e4fb;
+}
+
+.bk-budget-card--dark {
+	background: linear-gradient(130deg, #102d4b, #0d7377);
+	color: #fff;
+}
+
+.bk-budget-card__eyebrow {
+	font-size: .74rem;
+	font-weight: 800;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--bk-teal);
+}
+
+.bk-budget-card--dark .bk-budget-card__eyebrow {
+	color: #a7f3e7;
+}
+
+.bk-budget-card strong {
+	font-size: 1.18rem;
+}
+
+.bk-budget-card > span:not(.bk-budget-card__eyebrow) {
+	max-width: 90%;
+	font-size: .87rem;
+	line-height: 1.5;
+	opacity: .82;
+}
+
+.bk-budget-card > i {
+	position: absolute;
+	right: 22px;
+	bottom: 22px;
+}
+
+.bk-trip-guide {
+	padding: 28px;
+	border: 1px solid var(--bk-border);
+	border-radius: calc(var(--bk-radius) + 4px);
+	background: linear-gradient(135deg, #fff 0%, #f2f8fb 100%);
+}
+
+.bk-trip-steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px;
+}
+
+.bk-trip-step {
+	position: relative;
+	padding: 20px;
+	border-radius: var(--bk-radius);
+	background: #fff;
+	border: 1px solid var(--bk-border);
+}
+
+.bk-trip-step > i {
+	color: var(--bk-teal);
+	font-size: 1.25rem;
+}
+
+.bk-trip-step__number {
+	position: absolute;
+	top: 16px;
+	right: 18px;
+	color: #9aabba;
+	font-size: .78rem;
+	font-weight: 800;
+}
+
+.bk-trip-step h3 {
+	margin: 14px 0 6px;
+	font-size: 1rem;
+	font-weight: 800;
+}
+
+.bk-trip-step p {
+	margin: 0;
+	color: var(--bk-muted);
+	font-size: .87rem;
+	line-height: 1.55;
+}
+
 @media (max-width: 991px) {
 	.bk-search-grid {
 		grid-template-columns: 1fr 1fr;
@@ -1162,6 +1338,12 @@ body {
 	}
 
 	.bk-fav-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.bk-stay-types,
+	.bk-budget-grid,
+	.bk-trip-steps {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 	}
 
@@ -1196,12 +1378,28 @@ body {
 
 @media (max-width: 640px) {
 
+	.bk-home .chatbot-toggler {
+		top: 64px;
+		right: 12px;
+		bottom: auto;
+		width: 40px;
+		height: 40px;
+		font-size: 20px;
+	}
+
 	.bk-search-grid,
 	.bk-offers-grid,
 	.bk-areas-grid,
 	.bk-fav-grid,
+	.bk-stay-types,
+	.bk-budget-grid,
+	.bk-trip-steps,
 	.bk-hotel-card {
 		grid-template-columns: 1fr;
+	}
+
+	.bk-trip-guide {
+		padding: 20px;
 	}
 
 	.bk-hotel-card__media {

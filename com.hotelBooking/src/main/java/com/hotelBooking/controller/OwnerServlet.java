@@ -217,6 +217,7 @@ public class OwnerServlet extends HttpServlet {
 		}
 		req.setAttribute("hotel", hotel); // null = chế độ thêm mới
 		req.setAttribute("areas", areaDAO.findAll());
+		req.setAttribute("hotelTypes", hotelDAO.findHotelTypes());
 		if (hotelId > 0) {
 			req.setAttribute("hotelImages", hotelImageDAO.findByHotel(hotelId));
 		}
@@ -409,24 +410,6 @@ public class OwnerServlet extends HttpServlet {
 
 		com.hotelBooking.model.Booking booking = result.getBooking();
 
-		// Gán phòng cụ thể nếu owner đã chọn
-		String selectedRoomIds = req.getParameter("selectedRoomIds");
-		boolean assignedRooms = false;
-		if (selectedRoomIds != null && !selectedRoomIds.trim().isEmpty()) {
-			java.util.List<Integer> rIds = new java.util.ArrayList<>();
-			for (String idStr : selectedRoomIds.split("[,]")) {
-				int rId = ValidationUtil.parseInt(idStr.trim(), 0);
-				if (rId > 0) {
-					rIds.add(rId);
-				}
-			}
-			if (!rIds.isEmpty()) {
-				assignedRooms = roomDAO.assignSpecificRoomsToBooking(booking.getId(), rIds) != null;
-			}
-		}
-		if (!assignedRooms) {
-			roomDAO.assignRoomToBooking(booking.getId(), roomTypeId);
-		}
 
 		// Bỏ logic tự động xác nhận thanh toán cho CASH, để lưu là PENDING
 		// Hệ thống sẽ thu 30% cọc khi check-in
@@ -1322,16 +1305,6 @@ public class OwnerServlet extends HttpServlet {
 
 		com.hotelBooking.model.Booking booking = result.getBooking();
 
-		// Gán chính xác phòng đã chọn
-		boolean assignedRoom = false;
-		if (roomId > 0) {
-			java.util.List<Integer> rIds = java.util.Arrays.asList(roomId);
-			assignedRoom = roomDAO.assignSpecificRoomsToBooking(booking.getId(), rIds) != null;
-		}
-		if (!assignedRoom) {
-			roomDAO.assignRoomToBooking(booking.getId(), roomTypeId);
-		}
-
 		// Nếu là VNPAY → tạo link và redirect
 		if (com.hotelBooking.model.Payment.Method.VNPAY.equals(payMethod)) {
 			try {
@@ -1494,6 +1467,7 @@ public class OwnerServlet extends HttpServlet {
 		Hotel h = new Hotel();
 		h.setOwnerId(ownerId);
 		h.setAreaId(ValidationUtil.parseInt(req.getParameter("areaId"), 0));
+		h.setHotelTypeId(ValidationUtil.parseInt(req.getParameter("hotelTypeId"), 1));
 		h.setName(req.getParameter("name"));
 		h.setDescription(req.getParameter("description"));
 		h.setAddress(req.getParameter("address"));

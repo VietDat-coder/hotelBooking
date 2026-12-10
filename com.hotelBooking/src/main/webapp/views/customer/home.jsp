@@ -13,7 +13,7 @@
 	<%@ include file="/views/customer/customer-style.jspf" %>
 </head>
 
-<body>
+<body class="bk-home">
 	<jsp:include page="/views/common/navbar.jsp" />
 
 	<%-- Hero Section --%>
@@ -139,6 +139,38 @@
 				</div>
 			</div>
 		</section>
+
+		<%-- Accommodation types --%>
+		<c:if test="${not empty hotelTypes}">
+			<section class="bk-section" aria-labelledby="stayTypesTitle">
+				<div class="bk-section__head">
+					<div>
+						<h2 class="bk-section__title" id="stayTypesTitle">Chọn kiểu nghỉ dưỡng phù hợp</h2>
+						<p class="bk-section__sub">Từ khách sạn tiện nghi đến những đêm cắm trại giữa thiên nhiên</p>
+					</div>
+					<a href="${pageContext.request.contextPath}/hotels" class="bk-btn-ghost">Khám phá tất cả</a>
+				</div>
+				<div class="bk-stay-types">
+					<c:forEach var="type" items="${hotelTypes}">
+						<a class="bk-stay-type" href="${pageContext.request.contextPath}/hotels?hotelTypeId=${type.id}">
+							<span class="bk-stay-type__icon" aria-hidden="true">
+								<c:choose>
+									<c:when test="${type.code == 'CAMPING'}"><i class="fa-solid fa-campground"></i></c:when>
+									<c:when test="${type.code == 'RESORT'}"><i class="fa-solid fa-umbrella-beach"></i></c:when>
+									<c:when test="${type.code == 'HOMESTAY'}"><i class="fa-solid fa-house-chimney"></i></c:when>
+									<c:when test="${type.code == 'VILLA'}"><i class="fa-solid fa-house"></i></c:when>
+									<c:when test="${type.code == 'APARTMENT'}"><i class="fa-solid fa-building"></i></c:when>
+									<c:otherwise><i class="fa-solid fa-hotel"></i></c:otherwise>
+								</c:choose>
+							</span>
+							<span class="bk-stay-type__name"><c:out value="${type.name}" /></span>
+							<span class="bk-stay-type__desc"><c:out value="${type.description}" /></span>
+							<span class="bk-stay-type__link">Khám phá <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+						</a>
+					</c:forEach>
+				</div>
+			</section>
+		</c:if>
 
 		<%-- Trending Destinations from DB areas --%>
 		<c:if test="${not empty areas}">
@@ -270,6 +302,65 @@
 				</div>
 			</section>
 		</c:if>
+
+		<section class="bk-section" aria-labelledby="budgetTitle">
+			<div class="bk-section__head">
+				<div>
+					<h2 class="bk-section__title" id="budgetTitle">Lên kế hoạch theo ngân sách</h2>
+					<p class="bk-section__sub">Tìm lựa chọn hợp túi tiền, không cần mất thời gian lọc thủ công</p>
+				</div>
+			</div>
+			<div class="bk-budget-grid">
+				<a class="bk-budget-card bk-budget-card--soft" href="${pageContext.request.contextPath}/hotels?maxPrice=500000&amp;sortBy=price_asc">
+					<span class="bk-budget-card__eyebrow">Tiết kiệm</span>
+					<strong>Dưới 500.000đ</strong>
+					<span>Chỗ nghỉ gọn gàng cho chuyến đi nhẹ nhàng</span>
+					<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+				</a>
+				<a class="bk-budget-card bk-budget-card--blue" href="${pageContext.request.contextPath}/hotels?minPrice=500000&amp;maxPrice=1500000&amp;sortBy=price_asc">
+					<span class="bk-budget-card__eyebrow">Cân bằng</span>
+					<strong>500.000đ – 1.500.000đ</strong>
+					<span>Thêm tiện nghi cho kỳ nghỉ thoải mái</span>
+					<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+				</a>
+				<a class="bk-budget-card bk-budget-card--dark" href="${pageContext.request.contextPath}/hotels?minStars=4&amp;sortBy=rating">
+					<span class="bk-budget-card__eyebrow">Nâng tầm kỳ nghỉ</span>
+					<strong>Trải nghiệm cao cấp</strong>
+					<span>Khám phá chỗ nghỉ 4–5 sao được đánh giá tốt</span>
+					<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+				</a>
+			</div>
+		</section>
+
+		<section class="bk-section bk-trip-guide" aria-labelledby="tripGuideTitle">
+			<div class="bk-section__head">
+				<div>
+					<h2 class="bk-section__title" id="tripGuideTitle">Đặt phòng dễ dàng trong 3 bước</h2>
+					<p class="bk-section__sub">Từ tìm kiếm đến xác nhận, mọi thứ đều rõ ràng và thuận tiện</p>
+				</div>
+				<a href="${pageContext.request.contextPath}/hotels" class="bk-btn-ghost">Bắt đầu tìm phòng</a>
+			</div>
+			<div class="bk-trip-steps">
+				<article class="bk-trip-step">
+					<span class="bk-trip-step__number">01</span>
+					<i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+					<h3>Tìm điểm đến</h3>
+					<p>Chọn khu vực, ngày đi và kiểu lưu trú bạn yêu thích.</p>
+				</article>
+				<article class="bk-trip-step">
+					<span class="bk-trip-step__number">02</span>
+					<i class="fa-regular fa-rectangle-list" aria-hidden="true"></i>
+					<h3>So sánh lựa chọn</h3>
+					<p>Xem giá, tiện nghi và đánh giá trước khi quyết định.</p>
+				</article>
+				<article class="bk-trip-step">
+					<span class="bk-trip-step__number">03</span>
+					<i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+					<h3>Đặt và xác nhận</h3>
+					<p>Gửi yêu cầu đặt phòng và theo dõi trạng thái ngay trên tài khoản.</p>
+				</article>
+			</div>
+		</section>
 	</main>
 
 	<jsp:include page="/views/common/footer.jsp" />

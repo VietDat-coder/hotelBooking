@@ -1,4 +1,4 @@
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/static/css/customer-experience.css?v=3">
 <link rel="stylesheet"
-	href="${pageContext.request.contextPath}/static/css/booking-theme.css?v=1">
+	href="${pageContext.request.contextPath}/static/css/booking-theme.css?v=3">

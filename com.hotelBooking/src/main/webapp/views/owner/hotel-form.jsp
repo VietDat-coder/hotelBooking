@@ -71,6 +71,18 @@
 												</select>
 											</div>
 
+											<div class="hf-field" id="fieldHotelType">
+												<label class="hf-label" for="hotelTypeId">Loại hình lưu trú *</label>
+												<select id="hotelTypeId" name="hotelTypeId" class="hf-input" required>
+													<option value="">-- Chọn loại hình --</option>
+													<c:forEach var="type" items="${hotelTypes}">
+														<option value="${type.id}" ${type.id==hotel.hotelTypeId ? 'selected' : ''}>
+															<c:out value="${type.name}" />
+														</option>
+													</c:forEach>
+												</select>
+											</div>
+
 											<div class="hf-field" id="fieldName">
 												<label class="hf-label" for="name">Tên khách sạn *</label>
 												<input type="text" id="name" name="name" class="hf-input"

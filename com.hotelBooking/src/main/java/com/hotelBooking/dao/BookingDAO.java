@@ -23,7 +23,7 @@ public class BookingDAO {
 
 	private static final Logger LOGGER = Logger.getLogger(BookingDAO.class.getName());
 
-	private static final String SELECT_FULL = "SELECT b.id, b.customer_id, b.hotel_id, b.room_type_id, b.room_id, "
+	private static final String SELECT_FULL = "SELECT b.id, b.customer_id, b.hotel_id, b.room_type_id, "
 			+ "       b.check_in, b.check_out, b.num_guests, b.num_rooms, "
 			+ "       b.total_price, b.status, b.cancel_reason, b.special_request, "
 			+ "       b.created_at, b.updated_at, " + "       u.full_name  AS customer_name, "
@@ -375,8 +375,6 @@ public class BookingDAO {
 		String insertSql = "INSERT INTO bookings " + "  (customer_id, hotel_id, room_type_id, check_in, check_out, "
 				+ "   num_guests, num_rooms, total_price, status, special_request) "
 				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CONFIRMED', ?)";
-		String updateRoomsSql = "UPDATE room_types " + "SET available_rooms = GREATEST(0, available_rooms - ?) "
-				+ "WHERE id = ?";
 
 		Connection conn = null;
 		try {
@@ -411,14 +409,8 @@ public class BookingDAO {
 				}
 			}
 
-			try (PreparedStatement ps = conn.prepareStatement(updateRoomsSql)) {
-				ps.setInt(1, booking.getNumRooms());
-				ps.setInt(2, booking.getRoomTypeId());
-				ps.executeUpdate();
-			}
-
 			conn.commit();
-			LOGGER.info("createAndConfirm(): booking #" + newId + " tạo thành công với CONFIRMED, bypass triggers.");
+			LOGGER.info("createAndConfirm(): booking #" + newId + " tạo thành công với CONFIRMED.");
 			return newId;
 
 		} catch (SQLException e) {
@@ -993,10 +985,6 @@ public class BookingDAO {
 		b.setCheckOut(rs.getDate("check_out").toLocalDate());
 		b.setNumGuests(rs.getInt("num_guests"));
 		b.setNumRooms(rs.getInt("num_rooms"));
-		try {
-			b.setRoomId(rs.getInt("room_id"));
-		} catch (SQLException ignored) {
-		}
 		b.setTotalPrice(rs.getBigDecimal("total_price"));
 		b.setStatus(Booking.Status.valueOf(rs.getString("status")));
 		b.setCancelReason(rs.getString("cancel_reason"));

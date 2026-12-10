@@ -21,7 +21,6 @@ public class Booking {
 	private LocalDate checkOut;
 	private int numGuests;
 	private int numRooms;
-	private int roomId; // FK -> rooms.id (if assigned)
 	private BigDecimal totalPrice; // Giá tổng TẠI THỜI ĐIỂM đặt (lock giá)
 	private Status status;
 	private String cancelReason;
@@ -174,14 +173,6 @@ public class Booking {
 
 	public void setNumRooms(int numRooms) {
 		this.numRooms = numRooms;
-	}
-
-	public int getRoomId() {
-		return roomId;
-	}
-
-	public void setRoomId(int roomId) {
-		this.roomId = roomId;
 	}
 
 	public BigDecimal getTotalPrice() {

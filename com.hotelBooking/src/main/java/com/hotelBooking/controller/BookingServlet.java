@@ -16,7 +16,6 @@ import com.hotelBooking.dao.ComplaintDAO;
 import com.hotelBooking.dao.HotelDAO;
 import com.hotelBooking.dao.NotificationDAO;
 import com.hotelBooking.dao.ReviewDAO;
-import com.hotelBooking.dao.RoomDAO;
 import com.hotelBooking.dao.RoomTypeDAO;
 import com.hotelBooking.dao.RoomTypeImageDAO;
 import com.hotelBooking.dao.SupplyDAO;
@@ -55,7 +54,6 @@ public class BookingServlet extends HttpServlet {
 	private final ComplaintDAO complaintDAO = new ComplaintDAO();
 	private final NotificationDAO notifDAO = new NotificationDAO();
 	private final SupplyDAO supplyDAO = new SupplyDAO();
-	private final RoomDAO roomDAO = new RoomDAO();
 
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -125,14 +123,6 @@ public class BookingServlet extends HttpServlet {
 		}
 
 		long nights = java.time.temporal.ChronoUnit.DAYS.between(checkIn, checkOut);
-		java.util.Map<Integer, List<Integer>> manualMap;
-		try {
-			manualMap = BookingRequestParser.parseSelectedRooms(selectedRoomsParam, selections);
-		} catch (IllegalArgumentException e) {
-			resp.sendError(400, e.getMessage());
-			return;
-		}
-
 		List<com.hotelBooking.model.CartItem> cartItems = new java.util.ArrayList<>();
 		java.math.BigDecimal totalGrandPrice = java.math.BigDecimal.ZERO;
 		long maxGuests = 0;
@@ -190,64 +180,6 @@ public class BookingServlet extends HttpServlet {
 			item.setTotalPrice(itemTotal);
 			totalGrandPrice = totalGrandPrice.add(itemTotal);
 			maxGuests += (long) rt.getMaxGuests() * nr;
-
-			List<java.util.Map<String, Object>> availableRooms = roomDAO.findAvailableByRoomTypeAndDates(rtId, checkIn,
-					checkOut);
-			if (availableRooms.size() < nr) {
-				resp.sendRedirect(req.getContextPath() + "/hotels?error="
-						+ MessageUtil.encode("Không còn đủ phòng cho số lượng đã chọn. Vui lòng chọn lại."));
-				return;
-			}
-			List<Integer> selectedRoomIds = manualMap.get(rtId);
-			boolean isAuto = selectedRoomIds == null;
-			List<String> autoRoomNumbers = new java.util.ArrayList<>();
-			List<Integer> autoRoomIds = new java.util.ArrayList<>();
-
-			if (!isAuto) {
-				for (java.util.Map<String, Object> room : availableRooms) {
-					Integer roomId = (Integer) room.get("id");
-					if (selectedRoomIds.contains(roomId)) {
-						autoRoomIds.add(roomId);
-						autoRoomNumbers.add((String) room.get("roomNumber"));
-					}
-				}
-				if (autoRoomIds.size() != nr) {
-					resp.sendRedirect(req.getContextPath() + "/hotels?error="
-							+ MessageUtil.encode("Một hoặc nhiều phòng bạn chọn vừa không còn khả dụng."));
-					return;
-				}
-			} else {
-				java.util.Map<Integer, List<java.util.Map<String, Object>>> byFloor = new java.util.LinkedHashMap<>();
-				for (java.util.Map<String, Object> r : availableRooms) {
-					int floor = (Integer) r.get("floor");
-					byFloor.computeIfAbsent(floor, k -> new java.util.ArrayList<>()).add(r);
-				}
-				outer: for (List<java.util.Map<String, Object>> floorRooms : byFloor.values()) {
-					if (floorRooms.size() >= nr) {
-						for (int i = 0; i <= floorRooms.size() - nr; i++) {
-							autoRoomNumbers.clear();
-							autoRoomIds.clear();
-							for (int j = i; j < i + nr; j++) {
-								autoRoomNumbers.add((String) floorRooms.get(j).get("roomNumber"));
-								autoRoomIds.add((Integer) floorRooms.get(j).get("id"));
-							}
-							break outer;
-						}
-					}
-				}
-				if (autoRoomNumbers.size() < nr && availableRooms.size() >= nr) {
-					autoRoomNumbers.clear();
-					autoRoomIds.clear();
-					for (int i = 0; i < nr && i < availableRooms.size(); i++) {
-						autoRoomNumbers.add((String) availableRooms.get(i).get("roomNumber"));
-						autoRoomIds.add((Integer) availableRooms.get(i).get("id"));
-					}
-				}
-			}
-
-			item.setAutoAssigned(isAuto);
-			item.setSelectedRoomIds(autoRoomIds);
-			item.setSelectedRoomNumbers(autoRoomNumbers);
 			cartItems.add(item);
 		}
 
@@ -341,10 +273,8 @@ public class BookingServlet extends HttpServlet {
 		}
 
 		List<BookingRequestParser.RoomSelection> selections;
-		java.util.Map<Integer, List<Integer>> manualMap;
 		try {
 			selections = BookingRequestParser.parseRoomTypes(roomTypesParam);
-			manualMap = BookingRequestParser.parseSelectedRooms(req.getParameter("selectedRooms"), selections);
 		} catch (IllegalArgumentException e) {
 			resp.sendError(400, e.getMessage());
 			return;
@@ -400,23 +330,6 @@ public class BookingServlet extends HttpServlet {
 				resp.sendError(409, "Phòng không còn đủ số lượng hoặc sức chứa. Vui lòng chọn lại.");
 				return;
 			}
-			List<java.util.Map<String, Object>> availableRooms = roomDAO.findAvailableByRoomTypeAndDates(
-					roomType.getId(), checkIn, checkOut);
-			if (availableRooms.size() < selection.getQuantity()) {
-				resp.sendError(409, "Không còn đủ phòng cụ thể cho số lượng đã chọn. Vui lòng chọn lại.");
-				return;
-			}
-			List<Integer> selectedRoomIds = manualMap.get(roomType.getId());
-			if (selectedRoomIds != null) {
-				java.util.Set<Integer> availableIds = new java.util.HashSet<>();
-				for (java.util.Map<String, Object> room : availableRooms) {
-					availableIds.add((Integer) room.get("id"));
-				}
-				if (!availableIds.containsAll(selectedRoomIds)) {
-					resp.sendError(409, "Một hoặc nhiều phòng bạn chọn vừa không còn khả dụng.");
-					return;
-				}
-			}
 			maxGuestsPerRoomType.put(roomType.getId(), roomType.getMaxGuests());
 		}
 
@@ -451,21 +364,6 @@ public class BookingServlet extends HttpServlet {
 			createdBookingIds.add(booking.getId());
 			if (!booking.isConfirmed()) {
 				allConfirmed = false;
-			}
-
-			// Tự động assign phòng cụ thể cho booking
-			List<Integer> selectedRoomIds = manualMap.get(rtId);
-			if (selectedRoomIds != null) {
-				if (roomDAO.assignSpecificRoomsToBooking(booking.getId(), selectedRoomIds) == null) {
-					bookingError = "Phòng bạn chọn vừa được đặt. Đơn chưa được hoàn tất; vui lòng chọn phòng khác.";
-					break;
-				}
-			} else {
-				String assignedRooms = roomDAO.assignRoomToBooking(booking.getId(), rtId);
-				if (assignedRooms == null) {
-					getServletContext().log("Không thể gán phòng cụ thể cho booking #" + booking.getId()
-							+ "; yêu cầu đặt phòng vẫn được giữ để khách sạn xếp phòng.");
-				}
 			}
 
 			com.hotelBooking.model.Hotel hotel = hotelDAO.findById(booking.getHotelId());
@@ -568,8 +466,6 @@ public class BookingServlet extends HttpServlet {
 
 		req.setAttribute("booking", booking);
 		req.setAttribute("hasComplaint", complaintDAO.existsByBookingId(bookingId));
-		// Lấy số phòng cụ thể đã assign (nếu có)
-		req.setAttribute("assignedRoomNumber", roomDAO.getRoomNumberByBooking(bookingId));
 		// Kiểm tra có thể check-in (đúng hoặc sau ngày check-in, status CONFIRMED)
 		boolean canCheckIn = false;
 		if (booking.isConfirmed() && booking.getCheckIn() != null) {

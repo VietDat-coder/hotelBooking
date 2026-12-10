@@ -24,13 +24,14 @@ public class HotelDAO {
 	private static final Logger LOGGER = Logger.getLogger(HotelDAO.class.getName());
 
 
-	private static final String SELECT_FULL = "SELECT h.id, h.owner_id, h.area_id, h.name, h.description, h.address, "
+	private static final String SELECT_FULL = "SELECT h.id, h.owner_id, h.area_id, h.hotel_type_id, h.name, h.description, h.address, "
 			+ "       h.latitude, h.longitude, h.star_rating, h.avg_rating, h.review_count, "
 			+ "       h.status, h.auto_accept, h.check_in_time, h.check_out_time, "
-			+ "       h.cancel_policy, h.created_at, h.updated_at, " + "       a.name AS area_name, "
+			+ "       h.cancel_policy, h.created_at, h.updated_at, " + "       a.name AS area_name, ht.name AS hotel_type_name, "
 			+ "       u.full_name AS owner_name, " + "       (SELECT image_url FROM hotel_images "
 			+ "        WHERE hotel_id = h.id AND is_primary = 1 LIMIT 1) AS primary_image " + "FROM hotels h "
-			+ "LEFT JOIN areas a ON h.area_id = a.id " + "LEFT JOIN users u ON h.owner_id = u.id ";
+			+ "LEFT JOIN areas a ON h.area_id = a.id " 			+ "LEFT JOIN users u ON h.owner_id = u.id "
+			+ "LEFT JOIN hotel_types ht ON h.hotel_type_id = ht.id ";
 
 	// ==========================================================
 	// CUSTOMER – TÌM KIẾM KHÁCH SẠN
@@ -38,18 +39,24 @@ public class HotelDAO {
 
 	public List<Hotel> search(int areaId, BigDecimal minPrice, BigDecimal maxPrice, int minRating, int minStars,
 			String keyword, String sortBy, int offset, int limit) {
+		return search(areaId, 0, minPrice, maxPrice, minRating, minStars, keyword, sortBy, offset, limit);
+	}
+
+	public List<Hotel> search(int areaId, int hotelTypeId, BigDecimal minPrice, BigDecimal maxPrice, int minRating,
+			int minStars, String keyword, String sortBy, int offset, int limit) {
 		List<Hotel> list = new ArrayList<>();
 
-		StringBuilder sql = new StringBuilder("SELECT h.id, h.owner_id, h.area_id, h.name, h.description, h.address, "
+		StringBuilder sql = new StringBuilder("SELECT h.id, h.owner_id, h.area_id, h.hotel_type_id, h.name, h.description, h.address, "
 				+ "       h.latitude, h.longitude, h.star_rating, h.avg_rating, h.review_count, "
 				+ "       h.status, h.auto_accept, h.check_in_time, h.check_out_time, "
 				+ "       h.cancel_policy, h.created_at, h.updated_at, "
-				+ "       a.name AS area_name, u.full_name AS owner_name, "
+				+ "       a.name AS area_name, ht.name AS hotel_type_name, u.full_name AS owner_name, "
 				+ "       (SELECT image_url FROM hotel_images "
 				+ "        WHERE hotel_id = h.id AND is_primary = 1 LIMIT 1) AS primary_image, "
 				+ "       (SELECT MIN(rt.base_price) FROM room_types rt "
 				+ "        WHERE rt.hotel_id = h.id AND rt.status = 'ACTIVE') AS min_price " + "FROM hotels h "
-				+ "LEFT JOIN areas a ON h.area_id = a.id " + "LEFT JOIN users u ON h.owner_id = u.id "
+				+ "LEFT JOIN areas a ON h.area_id = a.id " + "LEFT JOIN hotel_types ht ON h.hotel_type_id = ht.id "
+				+ "LEFT JOIN users u ON h.owner_id = u.id "
 				+ "WHERE h.status = 'ACTIVE' ");
 
 		List<Object> params = new ArrayList<>();
@@ -57,6 +64,10 @@ public class HotelDAO {
 		if (areaId > 0) {
 			sql.append("AND h.area_id = ? ");
 			params.add(areaId);
+		}
+		if (hotelTypeId > 0) {
+			sql.append("AND h.hotel_type_id = ? ");
+			params.add(hotelTypeId);
 		}
 		if (minRating > 0) {
 			sql.append("AND h.avg_rating >= ? ");
@@ -126,12 +137,22 @@ public class HotelDAO {
 	/** Đếm tổng kết quả tìm kiếm (dể tính số trang) */
 	public int countSearch(int areaId, BigDecimal minPrice, BigDecimal maxPrice, int minRating, int minStars,
 			String keyword) {
-		return countSearch(areaId, minPrice, maxPrice, minRating, minStars, keyword, "ACTIVE");
+		return countSearch(areaId, 0, minPrice, maxPrice, minRating, minStars, keyword, "ACTIVE");
+	}
+
+	public int countSearch(int areaId, int hotelTypeId, BigDecimal minPrice, BigDecimal maxPrice, int minRating,
+			int minStars, String keyword) {
+		return countSearch(areaId, hotelTypeId, minPrice, maxPrice, minRating, minStars, keyword, "ACTIVE");
 	}
 
 	/** Overload dùng cho Admin – truyền status=null để đếm tất cả */
 	public int countSearch(int areaId, BigDecimal minPrice, BigDecimal maxPrice, int minRating, int minStars,
 			String keyword, String statusFilter) {
+		return countSearch(areaId, 0, minPrice, maxPrice, minRating, minStars, keyword, statusFilter);
+	}
+
+	public int countSearch(int areaId, int hotelTypeId, BigDecimal minPrice, BigDecimal maxPrice, int minRating,
+			int minStars, String keyword, String statusFilter) {
 		// Dùng WHERE + correlated sub-query thay vì HAVING (HAVING không GROUP BY =
 		// lỗi)
 		StringBuilder sql = new StringBuilder(
@@ -145,6 +166,10 @@ public class HotelDAO {
 		if (areaId > 0) {
 			sql.append("AND h.area_id = ? ");
 			params.add(areaId);
+		}
+		if (hotelTypeId > 0) {
+			sql.append("AND h.hotel_type_id = ? ");
+			params.add(hotelTypeId);
 		}
 		if (minRating > 0) {
 			sql.append("AND h.avg_rating >= ? ");
@@ -287,28 +312,29 @@ public class HotelDAO {
 	// ==========================================================
 
 	public int insert(Hotel hotel) {
-		String sql = "INSERT INTO hotels (owner_id, area_id, name, description, address, "
+		String sql = "INSERT INTO hotels (owner_id, area_id, hotel_type_id, name, description, address, "
 				+ "  latitude, longitude, star_rating, status, auto_accept, "
 				+ "  check_in_time, check_out_time, cancel_policy) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_APPROVAL', ?, ?, ?, ?)";
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_APPROVAL', ?, ?, ?, ?)";
 
 		try (Connection conn = DBConnection.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
 			ps.setInt(1, hotel.getOwnerId());
 			ps.setInt(2, hotel.getAreaId());
-			ps.setString(3, hotel.getName());
-			ps.setString(4, hotel.getDescription());
-			ps.setString(5, hotel.getAddress());
-			ps.setBigDecimal(6, hotel.getLatitude());
-			ps.setBigDecimal(7, hotel.getLongitude());
-			ps.setInt(8, hotel.getStarRating());
-			ps.setBoolean(9, hotel.isAutoAccept());
-			ps.setTime(10,
-					hotel.getCheckInTime() != null ? Time.valueOf(hotel.getCheckInTime()) : Time.valueOf("14:00:00"));
+			ps.setInt(3, hotel.getHotelTypeId() > 0 ? hotel.getHotelTypeId() : 1);
+			ps.setString(4, hotel.getName());
+			ps.setString(5, hotel.getDescription());
+			ps.setString(6, hotel.getAddress());
+			ps.setBigDecimal(7, hotel.getLatitude());
+			ps.setBigDecimal(8, hotel.getLongitude());
+			ps.setInt(9, hotel.getStarRating());
+			ps.setBoolean(10, hotel.isAutoAccept());
 			ps.setTime(11,
+					hotel.getCheckInTime() != null ? Time.valueOf(hotel.getCheckInTime()) : Time.valueOf("14:00:00"));
+			ps.setTime(12,
 					hotel.getCheckOutTime() != null ? Time.valueOf(hotel.getCheckOutTime()) : Time.valueOf("12:00:00"));
-			ps.setString(12, hotel.getCancelPolicy());
+			ps.setString(13, hotel.getCancelPolicy());
 
 			ps.executeUpdate();
 			try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -324,7 +350,7 @@ public class HotelDAO {
 	}
 
 	public boolean update(Hotel hotel) {
-		String sql = "UPDATE hotels SET area_id=?, name=?, description=?, address=?, "
+		String sql = "UPDATE hotels SET area_id=?, hotel_type_id=?, name=?, description=?, address=?, "
 				+ "  latitude=?, longitude=?, star_rating=?, check_in_time=?, "
 				+ "  check_out_time=?, cancel_policy=?, updated_at=NOW() " + "WHERE id=? AND owner_id=?"; // owner_id để
 																											// chắc chắn
@@ -333,17 +359,18 @@ public class HotelDAO {
 		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
 			ps.setInt(1, hotel.getAreaId());
-			ps.setString(2, hotel.getName());
-			ps.setString(3, hotel.getDescription());
-			ps.setString(4, hotel.getAddress());
-			ps.setBigDecimal(5, hotel.getLatitude());
-			ps.setBigDecimal(6, hotel.getLongitude());
-			ps.setInt(7, hotel.getStarRating());
-			ps.setTime(8, Time.valueOf(hotel.getCheckInTime()));
-			ps.setTime(9, Time.valueOf(hotel.getCheckOutTime()));
-			ps.setString(10, hotel.getCancelPolicy());
-			ps.setInt(11, hotel.getId());
-			ps.setInt(12, hotel.getOwnerId());
+			ps.setInt(2, hotel.getHotelTypeId() > 0 ? hotel.getHotelTypeId() : 1);
+			ps.setString(3, hotel.getName());
+			ps.setString(4, hotel.getDescription());
+			ps.setString(5, hotel.getAddress());
+			ps.setBigDecimal(6, hotel.getLatitude());
+			ps.setBigDecimal(7, hotel.getLongitude());
+			ps.setInt(8, hotel.getStarRating());
+			ps.setTime(9, Time.valueOf(hotel.getCheckInTime()));
+			ps.setTime(10, Time.valueOf(hotel.getCheckOutTime()));
+			ps.setString(11, hotel.getCancelPolicy());
+			ps.setInt(12, hotel.getId());
+			ps.setInt(13, hotel.getOwnerId());
 			return ps.executeUpdate() > 0;
 
 		} catch (SQLException e) {
@@ -402,6 +429,26 @@ public class HotelDAO {
 		return false;
 	}
 
+	public List<Map<String, Object>> findHotelTypes() {
+		List<Map<String, Object>> list = new ArrayList<>();
+		String sql = "SELECT id, code, name, description FROM hotel_types WHERE is_active=1 ORDER BY name";
+		try (Connection conn = DBConnection.getConnection();
+				PreparedStatement ps = conn.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				Map<String, Object> row = new LinkedHashMap<>();
+				row.put("id", rs.getInt("id"));
+				row.put("code", rs.getString("code"));
+				row.put("name", rs.getString("name"));
+				row.put("description", rs.getString("description"));
+				list.add(row);
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "findHotelTypes() thất bại", e);
+		}
+		return list;
+	}
+
 	// ==========================================================
 	// MAPPER
 	// ==========================================================
@@ -411,6 +458,12 @@ public class HotelDAO {
 		h.setId(rs.getInt("id"));
 		h.setOwnerId(rs.getInt("owner_id"));
 		h.setAreaId(rs.getInt("area_id"));
+		try {
+			h.setHotelTypeId(rs.getInt("hotel_type_id"));
+			h.setHotelTypeName(rs.getString("hotel_type_name"));
+		} catch (SQLException ignored) {
+			h.setHotelTypeId(1);
+		}
 		h.setName(rs.getString("name"));
 		h.setDescription(rs.getString("description"));
 		h.setAddress(rs.getString("address"));

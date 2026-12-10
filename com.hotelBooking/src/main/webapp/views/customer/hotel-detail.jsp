@@ -1730,37 +1730,15 @@
 																													class="modal-body text-center py-4">
 																													<h6 class="mb-4"
 																														style="color: #334155; line-height: 1.5;">
-																														Bạn
-																														có
-																														muốn
-																														hệ
-																														thống
-																														tự
-																														động
-																														chọn
-																														các
-																														phòng
-																														gần
-																														nhau
-																														không?
+																														Đơn đặt phòng sẽ được tính theo loại phòng và số lượng bạn đã chọn.
 																													</h6>
 																													<div
 																														class="d-flex justify-content-center gap-3">
 																														<button
 																															type="button"
-																															class="btn btn-outline-secondary px-4 fw-bold"
-																															style="border-radius: 10px;"
-																															onclick="openManualSelection()">Tôi
-																															tự
-																															chọn</button>
-																														<button
-																															type="button"
 																															class="btn btn-primary px-4 fw-bold"
 																															style="border-radius: 10px; background: #003580; border: none;"
-																															onclick="proceedAutoBooking()">Có,
-																															tự
-																															động
-																															chọn</button>
+																															onclick="proceedAutoBooking()">Tiếp tục đặt phòng</button>
 																													</div>
 																												</div>
 																											</div>

@@ -15,6 +15,7 @@ public class Hotel {
 	private int id;
 	private int ownerId; // FK → users.id
 	private int areaId; // FK → areas.id
+	private int hotelTypeId;
 	private String name;
 	private String description;
 	private String address;
@@ -34,6 +35,7 @@ public class Hotel {
 	// ── Join fields ───────
 	private String ownerName;
 	private String areaName;
+	private String hotelTypeName;
 	private String primaryImage;
 	private BigDecimal minPrice;
 
@@ -70,6 +72,22 @@ public class Hotel {
 
 	public void setAreaId(int areaId) {
 		this.areaId = areaId;
+	}
+
+	public int getHotelTypeId() {
+		return hotelTypeId;
+	}
+
+	public void setHotelTypeId(int hotelTypeId) {
+		this.hotelTypeId = hotelTypeId;
+	}
+
+	public String getHotelTypeName() {
+		return hotelTypeName;
+	}
+
+	public void setHotelTypeName(String hotelTypeName) {
+		this.hotelTypeName = hotelTypeName;
 	}
 
 	public String getName() {

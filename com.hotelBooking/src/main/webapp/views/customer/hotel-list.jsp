@@ -36,6 +36,7 @@
 			<input type="hidden" name="minPrice" id="searchMinPrice" value="<c:out value='${minPrice}'/>">
 			<input type="hidden" name="maxPrice" id="searchMaxPrice" value="<c:out value='${maxPrice}'/>">
 			<input type="hidden" name="sortBy" value="<c:out value='${sortBy}'/>">
+			<input type="hidden" name="hotelTypeId" value="${selectedHotelTypeId}">
 
 			<div class="bk-search-grid">
 				<%-- Area Select --%>
@@ -114,6 +115,7 @@
 						<input type="hidden" name="checkIn" value="<c:out value='${checkIn}'/>">
 						<input type="hidden" name="checkOut" value="<c:out value='${checkOut}'/>">
 						<input type="hidden" name="sortBy" value="<c:out value='${sortBy}'/>">
+						<input type="hidden" name="hotelTypeId" value="${selectedHotelTypeId}">
 						<input type="hidden" name="page" value="1">
 
 						<%-- Budget Filter --%>
@@ -224,19 +226,19 @@
 
 					<%-- Booking.com Sort Tabs --%>
 					<div class="bk-sort-bar" role="tablist" aria-label="Sắp xếp kết quả">
-						<a href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=&amp;page=1"
+						<a href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=&amp;page=1"
 							class="bk-sort-tab <c:if test='${empty sortBy}'>bk-sort-tab--active</c:if>">
 							Lựa chọn hàng đầu của chúng tôi
 						</a>
-						<a href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=price_asc&amp;page=1"
+						<a href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=price_asc&amp;page=1"
 							class="bk-sort-tab <c:if test='${sortBy == "price_asc"}'>bk-sort-tab--active</c:if>">
 							Giá (ưu tiên thấp nhất)
 						</a>
-						<a href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=price_desc&amp;page=1"
+						<a href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=price_desc&amp;page=1"
 							class="bk-sort-tab <c:if test='${sortBy == "price_desc"}'>bk-sort-tab--active</c:if>">
 							Giá (ưu tiên cao nhất)
 						</a>
-						<a href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=rating&amp;page=1"
+						<a href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=rating&amp;page=1"
 							class="bk-sort-tab <c:if test='${sortBy == "rating"}'>bk-sort-tab--active</c:if>">
 							Xếp hạng đánh giá cao nhất
 						</a>
@@ -256,11 +258,11 @@
 						<c:if test="${not empty checkIn}">
 							<span class="bk-tag"><i class="fa-regular fa-calendar"></i> <c:out value="${checkIn}" /> - <c:out value="${checkOut}" /></span>
 						</c:if>
-						<c:if test="${not empty minPrice && minPrice > 0}">
-							<span class="bk-tag">Từ <fmt:formatNumber value="${minPrice}" type="number" />đ</span>
+						<c:if test="${not empty minPriceValue && minPriceValue > 0}">
+							<span class="bk-tag">Từ <fmt:formatNumber value="${minPriceValue}" type="number" />đ</span>
 						</c:if>
-						<c:if test="${not empty maxPrice && maxPrice > 0}">
-							<span class="bk-tag">Đến <fmt:formatNumber value="${maxPrice}" type="number" />đ</span>
+						<c:if test="${not empty maxPriceValue && maxPriceValue > 0}">
+							<span class="bk-tag">Đến <fmt:formatNumber value="${maxPriceValue}" type="number" />đ</span>
 						</c:if>
 					</div>
 				</div>
@@ -439,7 +441,7 @@
 									<c:when test="${currentPage > 1}">
 										<li>
 											<a class="bk-page-link" id="pgPrev"
-												href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=${sortBy}&amp;page=${currentPage-1}">
+												href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=${sortBy}&amp;page=${currentPage-1}">
 												<i class="fa-solid fa-chevron-left"></i>
 											</a>
 										</li>
@@ -457,7 +459,7 @@
 										<c:when test="${p == 1 || p == totalPages || (p >= currentPage - 2 && p <= currentPage + 2)}">
 											<li>
 												<a class="bk-page-link" id="pgNum${p}"
-													href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=${sortBy}&amp;page=${p}">
+													href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=${sortBy}&amp;page=${p}">
 													${p}
 												</a>
 											</li>
@@ -469,7 +471,7 @@
 									<c:when test="${currentPage < totalPages}">
 										<li>
 											<a class="bk-page-link" id="pgNext"
-												href="?areaId=${selectedAreaId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=${sortBy}&amp;page=${currentPage+1}">
+												href="?areaId=${selectedAreaId}&amp;hotelTypeId=${selectedHotelTypeId}&amp;keyword=${keyword}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}&amp;minPrice=${minPrice}&amp;maxPrice=${maxPrice}&amp;minRating=${minRating}&amp;minStars=${minStars}&amp;sortBy=${sortBy}&amp;page=${currentPage+1}">
 												<i class="fa-solid fa-chevron-right"></i>
 											</a>
 										</li>
@@ -499,11 +501,36 @@
 				});
 			}
 
+			function hasValidPriceRange() {
+				var minPriceField = document.getElementById('minPrice');
+				var maxPriceField = document.getElementById('maxPrice');
+				var minText = minPriceField ? minPriceField.value.trim() : '';
+				var maxText = maxPriceField ? maxPriceField.value.trim() : '';
+				var minPrice = minText === '' ? 0 : Number(minText);
+				var maxPrice = maxText === '' ? 0 : Number(maxText);
+
+				if (!Number.isFinite(minPrice) || !Number.isFinite(maxPrice) || minPrice < 0 || maxPrice < 0) {
+					alert('Vui lòng nhập mức giá hợp lệ, không âm.');
+					if (minPriceField) minPriceField.focus();
+					return false;
+				}
+				if (maxPrice > 0 && minPrice > maxPrice) {
+					alert('Giá tối thiểu không được lớn hơn giá tối đa!');
+					if (minPriceField) minPriceField.focus();
+					return false;
+				}
+				return true;
+			}
+
 			var filterForm = document.getElementById('filterForm');
 			if (filterForm) {
+				filterForm.addEventListener('submit', function (e) {
+					if (!hasValidPriceRange()) e.preventDefault();
+				});
+
 				filterForm.querySelectorAll('input[type="radio"]').forEach(function (r) {
 					r.addEventListener('change', function () {
-						filterForm.submit();
+						filterForm.requestSubmit();
 					});
 				});
 
@@ -513,7 +540,7 @@
 						var maxEl = document.getElementById('maxPrice');
 						if (minEl) minEl.value = btn.getAttribute('data-min') || '';
 						if (maxEl) maxEl.value = btn.getAttribute('data-max') || '';
-						filterForm.submit();
+						filterForm.requestSubmit();
 					});
 				});
 			}
@@ -571,19 +598,22 @@
 			var searchForm = document.getElementById('hotelSearchForm');
 			if (searchForm) {
 				searchForm.addEventListener('submit', function (e) {
-					var minPriceField = document.getElementById('minPrice');
-					var maxPriceField = document.getElementById('maxPrice');
-					var minP = parseFloat(minPriceField ? minPriceField.value : '') || 0;
-					var maxP = parseFloat(maxPriceField ? maxPriceField.value : '') || 0;
-					if (maxP > 0 && minP > maxP) {
+					if (!hasValidPriceRange()) {
 						e.preventDefault();
-						alert('Giá tối thiểu không được lớn hơn giá tối đa!');
-						if (minPriceField) minPriceField.focus();
 						return;
 					}
 
+					var minPriceField = document.getElementById('minPrice');
+					var maxPriceField = document.getElementById('maxPrice');
+
 					var ci = document.getElementById('checkIn').value;
 					var co = document.getElementById('checkOut').value;
+					if ((ci && !co) || (!ci && co)) {
+						e.preventDefault();
+						alert('Vui lòng chọn cả ngày nhận phòng và ngày trả phòng.');
+						document.getElementById(ci ? 'checkOut' : 'checkIn').focus();
+						return;
+					}
 					if (ci && co && co <= ci) {
 						e.preventDefault();
 						alert('Ngày trả phòng phải sau ngày nhận phòng!');
