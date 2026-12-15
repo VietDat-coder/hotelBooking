@@ -309,7 +309,8 @@
 										<c:choose>
 											<c:when test="${not empty cardImgUrl}">
 												<img class="bk-hotel-card__img" src="${cardImgUrl}" alt="<c:out value='${hotel.name}'/>"
-													loading="lazy" onerror="this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
+													loading="lazy" onload="this.classList.add('loaded')"
+													onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg';this.classList.add('loaded')">
 											</c:when>
 											<c:otherwise>
 												<div class="bk-hotel-card__img-ph"><i class="fa-solid fa-hotel"></i></div>
@@ -640,6 +641,63 @@
 					});
 				}
 			}
+
+			var projectHotelImages = [
+				'/hotel-images/1/hotel-image-2.jpg',
+				'/hotel-images/1/hotel-image-3.jpg',
+				'/hotel-images/2/hotel-image-4.jpg',
+				'/hotel-images/2/hotel-image-5.jpg',
+				'/hotel-images/3/eaa6e694-527d-435c-825d-ce47a832d6f8.jpg',
+				'/hotel-images/4/hotel-image-7.jpg',
+				'/hotel-images/5/bd4e9e09-8341-4c8d-9e2c-b6f729dc0130.jpg',
+				'/hotel-images/5/e11627a1-9086-4167-9cd2-5d825f74a6d5.jpg',
+				'/hotel-images/6/846816ca-cf9a-4733-97df-d0f8c96c89f6.jpg',
+				'/hotel-images/7/95687ffb-b4c0-4e9d-b38f-629f9d03805f.jpg',
+				'/hotel-images/8/c0adb611-34ec-4489-8d32-666ff4be8350.jpg',
+				'/hotel-images/13/hotel-image-11.jpg',
+				'/hotel-images/18/fa72dbf7-fb7d-42bf-9e44-21a51b988933.jpg',
+				'/hotel-images/24/2f023d03-6b8c-4aea-a3b8-00ec1cdde60f.jpg',
+				'/hotel-images/rooms/1/room-image-5.jpg',
+				'/hotel-images/rooms/2/room-image-6.jpg',
+				'/hotel-images/rooms/3/room-image-7.jpg',
+				'/hotel-images/rooms/4/room-image-8.jpg',
+				'/hotel-images/rooms/5/room-image-9.jpg',
+				'/hotel-images/rooms/6/room-image-10.jpg',
+				'/hotel-images/rooms/7/room-image-11.jpg',
+				'/hotel-images/rooms/8/room-image-12.jpg',
+				'/hotel-images/rooms/9/room-image-13.jpg',
+				'/hotel-images/rooms/13/ee0c5ea3-1944-42ce-af92-1998513f1fbd.jpg',
+				'/hotel-images/rooms/14/be4b19c9-538c-4307-a037-00085ddf59b7.jpg',
+				'/hotel-images/rooms/15/5b45a3aa-4a19-4a33-8889-3c1cd0d2839c.jpg',
+				'/hotel-images/rooms/15/f1145e55-75fd-43a0-9e38-813dcd7f5ae8.jpg',
+				'/hotel-images/rooms/16/71218f79-8964-4fc2-b242-1b5d63f145be.webp',
+				'/hotel-images/rooms/44/377b3c43-7491-4556-b6ed-6188259cb8c7.jpg',
+				'/hotel-images/rooms/45/39438d8a-a7c7-4d65-9138-bfc72766d66f.jpg',
+				'/hotel-images/rooms/46/aa59797a-c956-44bd-8a37-a2ef346b7fe7.jpg',
+				'/hotel-images/rooms/47/0ac3d05b-41d5-4607-b71c-44be4170e209.jpg',
+				'/hotel-images/rooms/75/9a42089e-a449-4e10-a34e-6a1a382b0f0d.jpg',
+				'/hotel-images/rooms/76/8a525e8e-3d62-4d85-872e-58f4f3c7bb44.jpg',
+				'/hotel-images/rooms/77/f236db0d-b769-4ec0-8f4f-6c54591ba4c6.jpg',
+				'/hotel-images/rooms/78/574a365a-71d7-4380-a6ab-bf80e8a21812.jpg',
+				'/hotel-images/rooms/106/aa64a5a3-e1d7-4d0e-8223-a5bc245fded0.jpg',
+				'/hotel-images/rooms/107/6b8f573c-54a8-4886-ae51-929638b8eb67.jpg',
+				'/hotel-images/rooms/108/9eaeef9d-851a-4110-a5f6-a5a8e2cacdfa.jpg',
+				'/hotel-images/rooms/109/ff189732-b494-4275-bbd7-14d23f311e3e.jpg'
+			];
+
+			document.querySelectorAll('.bk-hotel-card__img-ph').forEach(function (placeholder, index) {
+				var card = placeholder.closest('.bk-hotel-card');
+				var hotelId = card ? parseInt(card.id.replace('hotelCard', ''), 10) : index;
+				var imageIndex = isNaN(hotelId) ? index : hotelId;
+				imageIndex = imageIndex % projectHotelImages.length;
+
+				placeholder.style.backgroundImage =
+					"url('" + '${pageContext.request.contextPath}' + projectHotelImages[imageIndex] + "')";
+				placeholder.style.backgroundSize = 'cover';
+				placeholder.style.backgroundPosition = 'center';
+				placeholder.style.backgroundRepeat = 'no-repeat';
+				placeholder.innerHTML = '';
+			});
 		})();
 	</script>
 </body>
