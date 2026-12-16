@@ -113,7 +113,10 @@ INSERT INTO `audit_logs` (`id`, `actor_id`, `action`, `target_table`, `target_id
 
 CREATE TABLE `bookings` (
   `id` int(10) UNSIGNED NOT NULL,
-  `customer_id` int(10) UNSIGNED NOT NULL,
+  `customer_id` int(10) UNSIGNED DEFAULT NULL,
+  `guest_name` varchar(150) DEFAULT NULL,
+  `guest_email` varchar(191) DEFAULT NULL,
+  `guest_phone` varchar(20) DEFAULT NULL,
   `hotel_id` int(10) UNSIGNED NOT NULL,
   `room_type_id` int(10) UNSIGNED NOT NULL,
   `room_id` int(10) UNSIGNED DEFAULT NULL,

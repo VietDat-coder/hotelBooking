@@ -14,7 +14,10 @@ public class Booking {
 
 	// ── Fields ────────────────────────────────────────────────
 	private int id;
-	private int customerId; // FK → users.id
+	private int customerId; // 0 for walk-in guests without an account
+	private String guestName;
+	private String guestEmail;
+	private String guestPhone;
 	private int hotelId; // FK → hotels.id
 	private int roomTypeId; // FK → room_types.id
 	private LocalDate checkIn;
@@ -125,6 +128,30 @@ public class Booking {
 
 	public void setCustomerId(int customerId) {
 		this.customerId = customerId;
+	}
+
+	public String getGuestName() {
+		return guestName;
+	}
+
+	public void setGuestName(String guestName) {
+		this.guestName = guestName;
+	}
+
+	public String getGuestEmail() {
+		return guestEmail;
+	}
+
+	public void setGuestEmail(String guestEmail) {
+		this.guestEmail = guestEmail;
+	}
+
+	public String getGuestPhone() {
+		return guestPhone;
+	}
+
+	public void setGuestPhone(String guestPhone) {
+		this.guestPhone = guestPhone;
 	}
 
 	public int getHotelId() {

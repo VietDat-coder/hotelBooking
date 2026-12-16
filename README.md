@@ -91,6 +91,7 @@ Dùng migrations khi database đang có dữ liệu và chỉ cần áp dụng t
 |------|----------|
 | `V1__admin_revenue.sql` | Tạo bảng `admin_revenue` theo dõi doanh thu |
 | `V2__booking_room_assignments.sql` | Tạo bảng `booking_rooms` cho gán phòng vào đặt phòng |
+| `V3__hotel_types_remove_rooms.sql` | Thêm loại hình khách sạn và xóa mô hình gán phòng vật lý (`rooms`, `booking_rooms`) |
 
 1. Trong Workbench, vào **Server > Data Export**, xuất backup database `hotel_booking` trước khi chạy.
 2. Vào **File > Open SQL Script**, mở từng file migration theo thứ tự (V1 trước, V2 sau).
@@ -182,6 +183,7 @@ Các tích hợp này không cần thiết để khởi động trang web cơ b�
 | `HOTELBOOK_GOOGLE_CLIENT_SECRET` | Google OAuth client secret | Không commit |
 | `HOTELBOOK_GOOGLE_REDIRECT_URI` | URL callback Google OAuth | Ví dụ `http://localhost:8080/hotelBooking/auth/google/callback`; phải đăng ký đúng URL trong Google Cloud |
 | `HOTELBOOK_GROQ_API_KEY` | Chatbot | Không đặt key thì API chatbot trả về 503 |
+| `HOTELBOOK_GROQ_MODEL` | Model Groq cho chatbot | Mặc định `llama-3.3-70b-versatile`; có thể đổi sang model Groq đang hoạt động |
 | `HOTELBOOK_SMTP_HOST` | Máy chủ gửi email | Mặc định `localhost` |
 | `HOTELBOOK_SMTP_PORT` | Cổng SMTP | Mặc định `587` |
 | `HOTELBOOK_SMTP_USERNAME` | Tài khoản SMTP | Tùy chọn theo nhà cung cấp |

@@ -19,7 +19,7 @@
 					rel="stylesheet">
 
 				<%-- Custom stylesheet (Cache buster added for debugging) --%>
-					<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css?v=3">
+					<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/style.css?v=4">
 					<meta name="csrf-token" content="<c:out value='${csrfToken}'/>">
 					<script src="${pageContext.request.contextPath}/static/js/csrf.js" defer></script>
 

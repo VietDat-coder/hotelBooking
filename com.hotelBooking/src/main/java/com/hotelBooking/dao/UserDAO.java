@@ -197,6 +197,53 @@ public class UserDAO {
 		return null;
 	}
 
+	/**
+	 * Find active customer accounts matching either contact value. Returning every
+	 * match lets the caller reject conflicting email/phone pairs safely.
+	 */
+	public List<User> findCustomersByContact(String email, String phone) {
+		List<User> customers = new ArrayList<>();
+		boolean hasEmail = email != null && !email.trim().isEmpty();
+		boolean hasPhone = phone != null && !phone.trim().isEmpty();
+		if (!hasEmail && !hasPhone) {
+			return customers;
+		}
+
+		StringBuilder sql = new StringBuilder(SELECT_BASE)
+				.append("WHERE role='CUSTOMER' AND status='ACTIVE' AND (");
+		if (hasEmail) {
+			sql.append("LOWER(email)=?");
+		}
+		if (hasEmail && hasPhone) {
+			sql.append(" OR ");
+		}
+		if (hasPhone) {
+			sql.append("phone=?");
+		}
+		sql.append(")");
+
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql.toString())) {
+			int index = 1;
+			if (hasEmail) {
+				ps.setString(index++, email.trim().toLowerCase());
+			}
+			if (hasPhone) {
+				ps.setString(index, phone.trim());
+			}
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					User user = mapRow(rs);
+					user.setPasswordHash(null);
+					customers.add(user);
+				}
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "findCustomersByContact() thất bại", e);
+			return null;
+		}
+		return customers;
+	}
+
 	/** Kiểm tra email đã tồn tại – dùng khi register */
 	public boolean emailExists(String email) {
 		String sql = "SELECT 1 FROM users WHERE email = ? LIMIT 1";

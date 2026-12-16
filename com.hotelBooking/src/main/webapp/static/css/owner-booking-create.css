@@ -257,17 +257,26 @@ body {
 }
 
 .obc-rt-card {
+	width: 100%;
 	border: 2px solid #e2e8f0;
 	border-radius: 14px;
 	padding: 1rem 1.1rem;
 	cursor: pointer;
 	transition: all .2s;
 	background: #fafafa;
+	color: inherit;
+	font: inherit;
+	text-align: left;
 }
 
 .obc-rt-card:hover {
 	border-color: #93c5fd;
 	background: #f0f9ff;
+}
+
+.obc-rt-card:focus-visible {
+	outline: 3px solid #93c5fd;
+	outline-offset: 2px;
 }
 
 .obc-rt-card.selected {
@@ -590,6 +599,29 @@ body {
 	background: #fef2f2;
 	border: 1.5px solid #fca5a5;
 	color: #dc2626;
+}
+
+.obc-alert--info {
+	background: #eff6ff;
+	border: 1.5px solid #bfdbfe;
+	color: #1e40af;
+}
+
+.obc-alert a {
+	color: inherit;
+	font-weight: 700;
+	text-decoration: underline;
+}
+
+.obc-alert:focus {
+	outline: 3px solid #93c5fd;
+	outline-offset: 2px;
+}
+
+.obc-btn-next:disabled,
+.obc-btn-submit:disabled {
+	opacity: .65;
+	cursor: wait;
 }
 
 /* ── RESPONSIVE ─────────────────────────────────────────── */

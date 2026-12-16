@@ -24,7 +24,7 @@ public class ChatbotServlet extends HttpServlet {
 
 	private static final String GROQ_API_KEY = AppConfig.get("HOTELBOOK_GROQ_API_KEY", "");
 
-	private static final String MODEL = "llama-3.1-8b-instant";
+	private static final String MODEL = AppConfig.get("HOTELBOOK_GROQ_MODEL", "llama-3.3-70b-versatile");
 
 	private static final String API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -36,9 +36,13 @@ public class ChatbotServlet extends HttpServlet {
 
 
 	private String getHotelContext() {
+		return getHotelContext("");
+	}
+
+	private String getHotelContext(String contextPath) {
 		long now = System.currentTimeMillis();
 		if (cachedHotelContext == null || (now - contextLoadedAt) > CACHE_DURATION_MS) {
-			cachedHotelContext = hotelDAO.getChatbotContext();
+			cachedHotelContext = hotelDAO.getChatbotContext(contextPath);
 			contextLoadedAt = now;
 		}
 		return cachedHotelContext;
@@ -63,7 +67,7 @@ public class ChatbotServlet extends HttpServlet {
 
 		try {
 
-			String hotelContext = getHotelContext();
+			String hotelContext = getHotelContext(req.getContextPath());
 
 
 			String systemPrompt = "Bạn là trợ lý ảo AI tên là HotelBook Assistant của hệ thống đặt phòng khách sạn HotelBook. \n"
@@ -73,6 +77,10 @@ public class ChatbotServlet extends HttpServlet {
 					+ "- Nếu khách hỏi về khách sạn/phòng không có trong danh sách, hãy nói thật là không có.\n"
 					+ "- Khi giới thiệu giá phòng, hãy định dạng số có dấu phẩy (ví dụ: 500,000 VNĐ/đêm).\n"
 					+ "- Nếu khách muốn đặt phòng, hướng dẫn họ vào trang chi tiết khách sạn và bấm nút 'Đặt phòng'.\n\n"
+					+ "- Trả lời đẹp bằng markdown: dùng tiêu đề ngắn, bullet và khoảng dòng; không dùng bảng.\n"
+					+ "- Khi giới thiệu từng khách sạn, chỉ dùng đúng đường dẫn 'Đường dẫn' có trong dữ liệu.\n"
+					+ "- Với mỗi gợi ý khách sạn, thêm một liên kết markdown '[Xem và đặt phòng](Đường dẫn)' để khách có thể bấm ngay.\n"
+					+ "- Không tự bịa tên khách sạn, giá, đường dẫn hoặc thông tin không có trong dữ liệu.\n\n"
 					+ "=== DỮ LIỆU KHÁCH SẠN THỰC TẾ ===\n" + hotelContext;
 
 
@@ -117,7 +125,7 @@ public class ChatbotServlet extends HttpServlet {
 						.getAsJsonObject("message").get("content").getAsString();
 
 
-				botReply = botReply.replaceAll("\\*\\*(.*?)\\*\\*", "<b>$1</b>").replace("\n", "<br>");
+				botReply = formatReply(botReply);
 
 				JsonObject result = new JsonObject();
 				result.addProperty("reply", botReply);
@@ -138,5 +146,54 @@ public class ChatbotServlet extends HttpServlet {
 			e.printStackTrace();
 			resp.getWriter().write("{\"error\": \"Lỗi máy chủ khi xử lý tin nhắn.\"}");
 		}
+	}
+
+	private String formatReply(String reply) {
+		if (reply == null) {
+			return "";
+		}
+
+		String escaped = escapeHtml(reply);
+		String[] lines = escaped.split("\\n", -1);
+		StringBuilder html = new StringBuilder();
+
+		for (String line : lines) {
+			String trimmed = line.trim();
+			if (trimmed.isEmpty()) {
+				html.append("<div class=\"chatbot-reply-spacer\"></div>");
+				continue;
+			}
+
+			String inline = formatInline(trimmed);
+			if (trimmed.matches("^#{1,3}\\s+.*")) {
+				inline = formatInline(trimmed.replaceFirst("^#{1,3}\\s+", ""));
+				html.append("<div class=\"chatbot-reply-heading\">").append(inline).append("</div>");
+			} else if (trimmed.matches("^[-*]\\s+.*")) {
+				inline = formatInline(trimmed.replaceFirst("^[-*]\\s+", ""));
+				html.append("<div class=\"chatbot-reply-bullet\"><span>•</span><div>").append(inline).append("</div></div>");
+			} else if (trimmed.matches("^\\d+[.)]\\s+.*")) {
+				String number = trimmed.replaceFirst("^([\\d]+)[.)].*$", "$1");
+				inline = formatInline(trimmed.replaceFirst("^\\d+[.)]\\s+", ""));
+				html.append("<div class=\"chatbot-reply-number\"><span>")
+						.append(number).append("</span><div>").append(inline).append("</div></div>");
+			} else {
+				html.append("<div class=\"chatbot-reply-text\">").append(inline).append("</div>");
+			}
+		}
+		return html.toString();
+	}
+
+	private String formatInline(String text) {
+		String inline = text.replaceAll("\\*\\*([^*]+)\\*\\*", "<strong>$1</strong>");
+		inline = inline.replaceAll("\\[([^\\]]+)\\]\\(([^\\)]+)\\)",
+				"<a class=\"chatbot-hotel-link\" href=\"$2\">$1</a>");
+		return inline;
+	}
+
+	private String escapeHtml(String text) {
+		return text.replace("&", "&amp;")
+				.replace("<", "&lt;")
+				.replace(">", "&gt;")
+				.replace("\"", "&quot;");
 	}
 }

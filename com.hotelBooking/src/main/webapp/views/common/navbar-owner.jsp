@@ -34,10 +34,6 @@
 							id="navSidebarRoomStatus">
 							<i class="fa-solid fa-table-cells"></i> <span>Trạng thái phòng</span>
 						</a>
-						<a href="${pageContext.request.contextPath}/owner/supplies" class="sidebar-link"
-							id="navSidebarSupplies">
-							<i class="fa-solid fa-boxes-stacked"></i> <span>Vật tư</span>
-						</a>
 						<a href="${pageContext.request.contextPath}/owner/revenue" class="sidebar-link"
 							id="navSidebarRevenue">
 							<i class="fa-solid fa-chart-bar"></i> <span>Doanh thu</span>

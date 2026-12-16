@@ -70,12 +70,19 @@ public class HotelDAO {
 			params.add(hotelTypeId);
 		}
 		if (minRating > 0) {
-			sql.append("AND h.avg_rating >= ? ");
-			params.add(minRating);
+			if (minRating == 5) {
+				sql.append("AND h.avg_rating >= 5.0 AND h.avg_rating <= 5.0 ");
+			} else if (minRating == 4) {
+				sql.append("AND h.avg_rating >= 4.0 AND h.avg_rating < 5.0 ");
+			} else if (minRating == 3) {
+				sql.append("AND h.avg_rating >= 3.0 AND h.avg_rating < 4.0 ");
+			} else if (minRating == 2) {
+				sql.append("AND h.review_count > 0 AND h.avg_rating < 3.0 ");
+			}
 		}
 
 		if (minStars > 0) {
-			sql.append("AND h.star_rating >= ? ");
+			sql.append("AND h.star_rating = ? ");
 			params.add(minStars);
 		}
 		if (keyword != null && !keyword.trim().isEmpty()) {
@@ -172,12 +179,19 @@ public class HotelDAO {
 			params.add(hotelTypeId);
 		}
 		if (minRating > 0) {
-			sql.append("AND h.avg_rating >= ? ");
-			params.add(minRating);
+			if (minRating == 5) {
+				sql.append("AND h.avg_rating >= 5.0 AND h.avg_rating <= 5.0 ");
+			} else if (minRating == 4) {
+				sql.append("AND h.avg_rating >= 4.0 AND h.avg_rating < 5.0 ");
+			} else if (minRating == 3) {
+				sql.append("AND h.avg_rating >= 3.0 AND h.avg_rating < 4.0 ");
+			} else if (minRating == 2) {
+				sql.append("AND h.review_count > 0 AND h.avg_rating < 3.0 ");
+			}
 		}
 
 		if (minStars > 0) {
-			sql.append("AND h.star_rating >= ? ");
+			sql.append("AND h.star_rating = ? ");
 			params.add(minStars);
 		}
 		if (keyword != null && !keyword.trim().isEmpty()) {
@@ -303,6 +317,24 @@ public class HotelDAO {
 
 		} catch (SQLException e) {
 			LOGGER.log(Level.SEVERE, "findByOwner() ownerId=" + ownerId, e);
+		}
+		return list;
+	}
+
+	/** Danh sách khách sạn đã được duyệt và đang hoạt động của owner */
+	public List<Hotel> findActiveByOwner(int ownerId) {
+		String sql = SELECT_FULL + "WHERE h.owner_id = ? AND h.status = 'ACTIVE' ORDER BY h.created_at DESC";
+
+		List<Hotel> list = new ArrayList<>();
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, ownerId);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					list.add(mapRow(rs));
+				}
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "findActiveByOwner() ownerId=" + ownerId, e);
 		}
 		return list;
 	}
@@ -519,7 +551,8 @@ public class HotelDAO {
 
 	public List<String> findAmenitiesByHotelId(int hotelId) {
 		List<String> amenities = new ArrayList<>();
-		String sql = "SELECT DISTINCT amenity_name FROM hotel_amenities WHERE hotel_id = ? ORDER BY id ASC";
+		String sql = "SELECT amenity_name FROM hotel_amenities WHERE hotel_id = ? "
+				+ "GROUP BY amenity_name ORDER BY MIN(id) ASC";
 		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setInt(1, hotelId);
 			try (ResultSet rs = ps.executeQuery()) {
@@ -548,8 +581,9 @@ public class HotelDAO {
 			}
 			placeholders.append("?");
 		}
-		String sql = "SELECT DISTINCT hotel_id, amenity_name FROM hotel_amenities WHERE hotel_id IN ("
-				+ placeholders.toString() + ") ORDER BY hotel_id ASC, id ASC";
+		String sql = "SELECT hotel_id, amenity_name FROM hotel_amenities WHERE hotel_id IN ("
+				+ placeholders.toString() + ") GROUP BY hotel_id, amenity_name "
+				+ "ORDER BY hotel_id ASC, MIN(id) ASC";
 		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			for (int i = 0; i < hotelIds.size(); i++) {
 				ps.setInt(i + 1, hotelIds.get(i));
@@ -574,6 +608,10 @@ public class HotelDAO {
 	// ==========================================================
 
 	public String getChatbotContext() {
+		return getChatbotContext("");
+	}
+
+	public String getChatbotContext(String contextPath) {
 		String sql = "SELECT h.id, h.name AS hotel_name, h.address, h.star_rating, h.avg_rating, "
 				+ "       h.check_in_time, h.check_out_time, a.name AS area_name, "
 				+ "       rt.name AS room_name, rt.max_guests, rt.bed_type, "
@@ -613,6 +651,7 @@ public class HotelDAO {
 							.append(" | DG: ").append(rs.getBigDecimal("avg_rating")).append("/5");
 					sb.append(" | CI: ").append(rs.getString("check_in_time"))
 							.append(" | CO: ").append(rs.getString("check_out_time")).append("\n");
+					sb.append(" Đường dẫn: ").append(contextPath).append("/hotels/detail?id=").append(hotelId).append("\n");
 					sb.append(" Phong:\n");
 				}
 

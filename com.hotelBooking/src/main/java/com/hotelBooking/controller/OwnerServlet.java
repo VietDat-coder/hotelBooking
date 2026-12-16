@@ -19,11 +19,10 @@ import com.hotelBooking.dao.PaymentDAO;
 import com.hotelBooking.dao.ReviewDAO;
 import com.hotelBooking.dao.RoomTypeDAO;
 import com.hotelBooking.dao.RoomTypeImageDAO;
-import com.hotelBooking.dao.SupplyDAO;
+import com.hotelBooking.dao.UserDAO;
 import com.hotelBooking.model.Booking;
 import com.hotelBooking.model.Hotel;
 import com.hotelBooking.model.Review;
-import com.hotelBooking.model.RoomSupply;
 import com.hotelBooking.model.RoomType;
 import com.hotelBooking.model.User;
 import com.hotelBooking.util.MessageUtil;
@@ -48,11 +47,11 @@ import com.hotelBooking.util.ValidationUtil;
 		"/owner/hotels/edit", "/owner/hotels/toggle-auto", "/owner/rooms", "/owner/rooms/add", "/owner/rooms/edit",
 		"/owner/rooms/toggle", "/owner/bookings", "/owner/bookings/confirm", "/owner/bookings/reject",
 		"/owner/bookings/detail", "/owner/bookings/confirm-payment", "/owner/bookings/confirm-remaining-payment",
-		"/owner/bookings/confirm-deposit", "/owner/bookings/checkin", "/owner/bookings/checkout", "/owner/reviews",
+		"/owner/bookings/confirm-deposit", "/owner/bookings/checkin", "/owner/bookings/checkout",
+		"/owner/bookings/edit", "/owner/bookings/cancel", "/owner/reviews",
 		"/owner/reviews/reply", "/owner/notifications/markread", "/owner/room-status", "/owner/revenue",
 		"/owner/booking/new", "/owner/booking/create", "/owner/booking/available-rooms", "/owner/booking/vnpay-create",
-		"/owner/booking/vnpay-return", "/owner/booking/quick", "/owner/booking/quick-create", "/owner/supplies",
-		"/owner/supplies/add", "/owner/supplies/edit", "/owner/supplies/delete" })
+		"/owner/booking/vnpay-return", "/owner/booking/quick", "/owner/booking/quick-create" })
 public class OwnerServlet extends HttpServlet {
 
 	private static final int PAGE_SIZE = 10;
@@ -66,7 +65,7 @@ public class OwnerServlet extends HttpServlet {
 	private final AreaDAO areaDAO = new AreaDAO();
 	private final NotificationDAO notifDAO = new NotificationDAO();
 	private final PaymentDAO paymentDAO = new PaymentDAO();
-	private final SupplyDAO supplyDAO = new SupplyDAO();
+	private final UserDAO userDAO = new UserDAO();
 	private final com.hotelBooking.dao.RoomDAO roomDAO = new com.hotelBooking.dao.RoomDAO();
 
 	// ── DISPATCH ─────────────────────────────────────────────
@@ -90,6 +89,8 @@ public class OwnerServlet extends HttpServlet {
 			showRooms(req, resp);
 		} else if (uri.contains("/bookings/detail")) {
 			showBookingDetail(req, resp);
+		} else if (uri.contains("/bookings/edit")) {
+			showBookingEditForm(req, resp);
 		} else if (uri.contains("/bookings")) {
 			showBookings(req, resp);
 		} else if (uri.contains("/reviews")) {
@@ -98,8 +99,6 @@ public class OwnerServlet extends HttpServlet {
 			showQuickBook(req, resp);
 		} else if (uri.contains("/room-status")) {
 			showRoomStatus(req, resp);
-		} else if (uri.contains("/supplies")) {
-			showSupplies(req, resp);
 		} else if (uri.contains("/booking/available-rooms")) {
 			handleGetAvailableRooms(req, resp);
 		} else if (uri.contains("/booking/vnpay-return")) {
@@ -131,6 +130,10 @@ public class OwnerServlet extends HttpServlet {
 			handleRoomToggle(req, resp);
 		} else if (uri.contains("/bookings/checkout")) {
 			handleBookingCheckout(req, resp);
+		} else if (uri.contains("/bookings/cancel")) {
+			handleBookingCancel(req, resp);
+		} else if (uri.contains("/bookings/edit")) {
+			handleBookingEdit(req, resp);
 		} else if (uri.contains("/bookings/checkin")) {
 			handleBookingCheckin(req, resp);
 		} else if (uri.contains("/bookings/confirm-payment")) {
@@ -147,12 +150,6 @@ public class OwnerServlet extends HttpServlet {
 			handleMarkReadNotif(req, resp);
 		} else if (uri.contains("/reviews/reply")) {
 			handleReviewReply(req, resp);
-		} else if (uri.contains("/supplies/add")) {
-			handleSupplyAdd(req, resp);
-		} else if (uri.contains("/supplies/edit")) {
-			handleSupplyEdit(req, resp);
-		} else if (uri.contains("/supplies/delete")) {
-			handleSupplyDelete(req, resp);
 		} else if (uri.contains("/booking/vnpay-create")) {
 			handleOwnerVnpayCreate(req, resp);
 		} else if (uri.contains("/booking/quick-create")) {
@@ -175,6 +172,8 @@ public class OwnerServlet extends HttpServlet {
 		int totalBookings = bookingDAO.countTotalByOwner(ownerId);
 		java.math.BigDecimal totalRevenue = bookingDAO.totalRevenueByOwner(ownerId);
 		java.util.List<java.util.Map<String, Object>> roomStatus = bookingDAO.todayRoomStatusByOwner(ownerId);
+		java.util.List<java.util.Map<String, Object>> revenue7Days = bookingDAO.revenueLast7DaysByOwner(ownerId);
+		java.util.Map<String, Integer> roomStatusCounts = roomDAO.countStatusesByOwner(ownerId);
 		// Lấy tối đa 5 booking PENDING mới nhất để hiển thị nút duyệt nhanh trên
 		// dashboard
 		List<Booking> pendingBookings = bookingDAO.findByOwner(ownerId, "PENDING", 0, 5);
@@ -185,6 +184,8 @@ public class OwnerServlet extends HttpServlet {
 		req.setAttribute("totalBookings", totalBookings);
 		req.setAttribute("totalRevenue", totalRevenue);
 		req.setAttribute("roomStatus", roomStatus);
+		req.setAttribute("revenue7Days", revenue7Days);
+		req.setAttribute("roomStatusCounts", roomStatusCounts);
 		req.setAttribute("pendingBookings", pendingBookings);
 		req.setAttribute("todayActions", todayActions);
 		req.setAttribute("ownerUser", owner);
@@ -295,27 +296,43 @@ public class OwnerServlet extends HttpServlet {
 		User owner = getOwner(req);
 		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
 		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
+		roomTypeId = Math.max(0, roomTypeId);
+		hotelId = Math.max(0, hotelId);
 
-		// Validate quyền sở hữu
+		String formError = null;
 		if (hotelId > 0 && !hotelDAO.isOwner(hotelId, owner.getId())) {
 			resp.sendError(403);
 			return;
 		}
 
-		// Nếu có roomTypeId thì load ngay, nếu không thì load tất cả rooms của hotel
-		java.util.List<Hotel> hotels = hotelDAO.findByOwner(owner.getId());
+		java.util.List<Hotel> hotels = hotelDAO.findActiveByOwner(owner.getId());
+		RoomType selectedRoom = null;
+		if (roomTypeId > 0) {
+			RoomType requestedRoom = roomTypeDAO.findById(roomTypeId);
+			if (requestedRoom == null || requestedRoom.getStatus() != RoomType.Status.ACTIVE
+					|| !hotelDAO.isOwner(requestedRoom.getHotelId(), owner.getId())) {
+				formError = "Loại phòng không tồn tại, đã ngừng hoạt động hoặc không thuộc khách sạn của bạn.";
+			} else if (hotelId > 0 && hotelId != requestedRoom.getHotelId()) {
+				formError = "Loại phòng không thuộc khách sạn đã chọn.";
+			} else {
+				hotelId = requestedRoom.getHotelId();
+				selectedRoom = requestedRoom;
+			}
+		}
 
-		// Nếu không chỉ định hotel, lấy hotel đầu tiên
-		if (hotelId == 0 && !hotels.isEmpty()) {
+		if (hotelId > 0 && hotelDAO.findActiveById(hotelId) == null) {
+			formError = "Khách sạn chưa được Admin duyệt hoặc hiện không nhận đặt phòng.";
+			hotelId = 0;
+			selectedRoom = null;
+		}
+
+		if (hotelId == 0 && formError == null && !hotels.isEmpty()) {
 			hotelId = hotels.get(0).getId();
 		}
 
-		java.util.List<RoomType> roomTypes = new java.util.ArrayList<>();
-		if (hotelId > 0 && hotelDAO.isOwner(hotelId, owner.getId())) {
-			roomTypes = roomTypeDAO.findByHotelForOwner(hotelId);
-		}
-
-		RoomType selectedRoom = (roomTypeId > 0) ? roomTypeDAO.findById(roomTypeId) : null;
+		java.util.List<RoomType> roomTypes = hotelId > 0
+				? roomTypeDAO.findByHotelForOwner(hotelId)
+				: new java.util.ArrayList<>();
 
 		// Tính tổng tiền tạm nếu có đủ thông tin
 		String checkInStr = req.getParameter("checkIn");
@@ -323,15 +340,18 @@ public class OwnerServlet extends HttpServlet {
 		java.math.BigDecimal estimatedTotal = null;
 		long nights = 0;
 
-		if (selectedRoom != null && checkInStr != null && checkOutStr != null) {
+		if (selectedRoom != null && hotelId == selectedRoom.getHotelId()
+				&& checkInStr != null && checkOutStr != null) {
 			java.time.LocalDate ci = ValidationUtil.parseDate(checkInStr);
 			java.time.LocalDate co = ValidationUtil.parseDate(checkOutStr);
-			if (ci != null && co != null && co.isAfter(ci)) {
+			if (ci != null && co != null && !ci.isBefore(java.time.LocalDate.now()) && co.isAfter(ci)) {
 				nights = java.time.temporal.ChronoUnit.DAYS.between(ci, co);
 				int numRooms = ValidationUtil.parseInt(req.getParameter("numRooms"), 1);
 				java.math.BigDecimal price = roomTypeDAO.getEffectivePrice(selectedRoom.getId(), ci, co);
-				estimatedTotal = price.multiply(java.math.BigDecimal.valueOf(nights))
-						.multiply(java.math.BigDecimal.valueOf(numRooms));
+				if (price != null && price.signum() > 0 && numRooms > 0) {
+					estimatedTotal = price.multiply(java.math.BigDecimal.valueOf(nights))
+							.multiply(java.math.BigDecimal.valueOf(numRooms));
+				}
 			}
 		}
 
@@ -339,6 +359,7 @@ public class OwnerServlet extends HttpServlet {
 		req.setAttribute("selectedHotelId", hotelId);
 		req.setAttribute("roomTypes", roomTypes);
 		req.setAttribute("selectedRoom", selectedRoom);
+		req.setAttribute("bookingFormError", formError);
 		req.setAttribute("estimatedTotal", estimatedTotal);
 		req.setAttribute("nights", nights);
 		injectOwnerNotif(req, owner.getId());
@@ -354,6 +375,10 @@ public class OwnerServlet extends HttpServlet {
 		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
 		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
 
+		if (hotelId <= 0 || roomTypeId <= 0) {
+			resp.sendError(400, "Vui lòng chọn khách sạn và loại phòng hợp lệ.");
+			return;
+		}
 		if (!hotelDAO.isOwner(hotelId, owner.getId())) {
 			resp.sendError(403);
 			return;
@@ -361,14 +386,102 @@ public class OwnerServlet extends HttpServlet {
 
 		String checkInStr = req.getParameter("checkIn");
 		String checkOutStr = req.getParameter("checkOut");
-		int numGuests = ValidationUtil.parseInt(req.getParameter("numGuests"), 1);
-		int numRooms = ValidationUtil.parseInt(req.getParameter("numRooms"), 1);
+		if (hotelDAO.findActiveById(hotelId) == null) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Chỉ khách sạn đã được Admin duyệt mới có thể nhận đặt phòng.");
+			return;
+		}
+
+		RoomType roomType = roomTypeDAO.findById(roomTypeId);
+		if (roomType == null || roomType.getStatus() != RoomType.Status.ACTIVE
+				|| roomType.getHotelId() != hotelId) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Loại phòng không hợp lệ hoặc không thuộc khách sạn đã chọn.");
+			return;
+		}
+
+		java.time.LocalDate checkIn = ValidationUtil.parseDate(checkInStr);
+		java.time.LocalDate checkOut = ValidationUtil.parseDate(checkOutStr);
+		if (checkIn == null || checkOut == null || checkIn.isBefore(java.time.LocalDate.now())
+				|| !checkOut.isAfter(checkIn)) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Ngày nhận phòng phải từ hôm nay trở đi và ngày trả phòng phải sau ngày nhận phòng.");
+			return;
+		}
+
+		int numGuests = ValidationUtil.parseInt(req.getParameter("numGuests"), 0);
+		int numRooms = ValidationUtil.parseInt(req.getParameter("numRooms"), 0);
+		if (numRooms < 1 || numGuests < 1 || numGuests > 20
+				|| numGuests > (long) roomType.getMaxGuests() * numRooms) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Số phòng hoặc số khách không hợp lệ cho sức chứa loại phòng đã chọn.");
+			return;
+		}
+
 		String methodStr = req.getParameter("paymentMethod");
+		com.hotelBooking.model.Payment.Method payMethod;
+		try {
+			payMethod = com.hotelBooking.model.Payment.Method.valueOf(methodStr == null ? "" : methodStr.trim());
+		} catch (IllegalArgumentException e) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Vui lòng chọn phương thức thanh toán hợp lệ.");
+			return;
+		}
+		if (payMethod != com.hotelBooking.model.Payment.Method.CASH
+				&& payMethod != com.hotelBooking.model.Payment.Method.BANK_TRANSFER
+				&& payMethod != com.hotelBooking.model.Payment.Method.CREDIT_CARD
+				&& payMethod != com.hotelBooking.model.Payment.Method.VNPAY) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Phương thức thanh toán này hiện chưa được hỗ trợ.");
+			return;
+		}
+
 		String guestName = req.getParameter("guestName");
 		String guestPhone = req.getParameter("guestPhone");
+		String guestEmail = req.getParameter("guestEmail");
 		String special = req.getParameter("specialRequest");
+		guestName = guestName == null ? null : guestName.trim();
+		guestPhone = guestPhone == null ? null : guestPhone.trim();
+		guestEmail = guestEmail == null ? null : guestEmail.trim();
+		if ((ValidationUtil.notBlank(guestEmail) && !ValidationUtil.isValidEmail(guestEmail))
+				|| (ValidationUtil.notBlank(guestPhone) && !ValidationUtil.isValidPhone(guestPhone))
+				|| (guestName != null && guestName.length() > 150)
+				|| (guestEmail != null && guestEmail.length() > 191)
+				|| (guestPhone != null && guestPhone.length() > 20)) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Thông tin khách hàng không hợp lệ hoặc vượt quá độ dài cho phép.");
+			return;
+		}
 
-		// Ghi tên & SĐT khách vào specialRequest nếu chưa có
+		List<User> matchingCustomers = userDAO.findCustomersByContact(guestEmail, guestPhone);
+		if (matchingCustomers == null) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Không thể kiểm tra tài khoản khách hàng. Vui lòng thử lại.");
+			return;
+		}
+		if (matchingCustomers.size() > 1) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					emailAndPhoneMismatchMessage());
+			return;
+		}
+
+		User linkedCustomer = matchingCustomers.isEmpty() ? null : matchingCustomers.get(0);
+		if (linkedCustomer != null && !contactsMatch(linkedCustomer, guestEmail, guestPhone)) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Email và số điện thoại không cùng thuộc một tài khoản khách hàng.");
+			return;
+		}
+		if (linkedCustomer != null) {
+			guestName = linkedCustomer.getFullName();
+			guestPhone = linkedCustomer.getPhone();
+			guestEmail = linkedCustomer.getEmail();
+		} else if (!ValidationUtil.notBlank(guestName)) {
+			redirectOwnerBookingError(req, resp, hotelId, roomTypeId, checkInStr, checkOutStr,
+					"Tên khách là bắt buộc khi đặt cho khách chưa có tài khoản.");
+			return;
+		}
+
+		// Keep guest details as a snapshot while linking registered customers by ID.
 		String guestNote = "[Đặt bởi Owner";
 		if (ValidationUtil.notBlank(guestName)) {
 			guestNote += " | Khách: " + guestName;
@@ -376,30 +489,19 @@ public class OwnerServlet extends HttpServlet {
 		if (ValidationUtil.notBlank(guestPhone)) {
 			guestNote += " | SĐT: " + guestPhone;
 		}
+		if (ValidationUtil.notBlank(guestEmail)) {
+			guestNote += " | Email: " + guestEmail;
+		}
 		guestNote += "]";
 		special = guestNote + (special != null && !special.isBlank() ? " " + special : "");
 
-		java.time.LocalDate checkIn = ValidationUtil.parseDate(checkInStr);
-		java.time.LocalDate checkOut = ValidationUtil.parseDate(checkOutStr);
-
-		if (checkIn == null || checkOut == null || !checkOut.isAfter(checkIn)) {
-			resp.sendRedirect(req.getContextPath() + "/owner/booking/new?hotelId=" + hotelId + "&roomTypeId="
-					+ roomTypeId + "&error=" + MessageUtil.encode("Ngày không hợp lệ!"));
-			return;
-		}
-
-		com.hotelBooking.model.Payment.Method payMethod;
-		try {
-			payMethod = com.hotelBooking.model.Payment.Method.valueOf(methodStr);
-		} catch (Exception e) {
-			payMethod = com.hotelBooking.model.Payment.Method.CASH;
-		}
-
-		// Sử dụng owner.getId() làm customerId (đặt trực tiếp với tên khách trong
-		// special request)
+		// Store walk-ins as guest records; don't create accounts for them.
+		int customerId = linkedCustomer == null ? 0 : linkedCustomer.getId();
 		com.hotelBooking.service.BookingService svc = new com.hotelBooking.service.BookingService();
-		com.hotelBooking.service.BookingService.BookingResult result = svc.createBooking(owner.getId(), roomTypeId,
-				checkIn, checkOut, numGuests, numRooms, payMethod, special);
+		com.hotelBooking.service.BookingService.BookingResult result = svc.createBooking(customerId, roomTypeId,
+				checkIn, checkOut, numGuests, numRooms, payMethod, special,
+				linkedCustomer == null ? guestName : null, linkedCustomer == null ? guestEmail : null,
+				linkedCustomer == null ? guestPhone : null);
 
 		if (!result.isSuccess()) {
 			resp.sendRedirect(req.getContextPath() + "/owner/booking/new?hotelId=" + hotelId + "&roomTypeId="
@@ -410,6 +512,11 @@ public class OwnerServlet extends HttpServlet {
 
 		com.hotelBooking.model.Booking booking = result.getBooking();
 
+		if (linkedCustomer != null) {
+			notifDAO.create(linkedCustomer.getId(), "Đơn đặt phòng mới",
+					"Chủ khách sạn đã tạo đơn đặt phòng #" + booking.getId() + " cho bạn.",
+					req.getContextPath() + "/customer/booking/detail?id=" + booking.getId());
+		}
 
 		// Bỏ logic tự động xác nhận thanh toán cho CASH, để lưu là PENDING
 		// Hệ thống sẽ thu 30% cọc khi check-in
@@ -445,6 +552,26 @@ public class OwnerServlet extends HttpServlet {
 				+ MessageUtil.encode("Đặt phòng thành công! Booking #" + booking.getId()));
 	}
 
+	private void redirectOwnerBookingError(HttpServletRequest req, HttpServletResponse resp, int hotelId,
+			int roomTypeId, String checkIn, String checkOut, String message) throws IOException {
+		resp.sendRedirect(req.getContextPath() + "/owner/booking/new?hotelId=" + hotelId + "&roomTypeId="
+				+ roomTypeId + "&checkIn=" + MessageUtil.encode(checkIn == null ? "" : checkIn) + "&checkOut="
+				+ MessageUtil.encode(checkOut == null ? "" : checkOut) + "&error=" + MessageUtil.encode(message));
+	}
+
+	private boolean contactsMatch(User customer, String email, String phone) {
+		if (ValidationUtil.notBlank(email)
+				&& !email.trim().equalsIgnoreCase(customer.getEmail() == null ? "" : customer.getEmail().trim())) {
+			return false;
+		}
+		return !ValidationUtil.notBlank(phone)
+				|| phone.trim().equals(customer.getPhone() == null ? "" : customer.getPhone().trim());
+	}
+
+	private String emailAndPhoneMismatchMessage() {
+		return "Email và số điện thoại khớp với nhiều tài khoản khác nhau. Hãy nhập thông tin của một khách hàng.";
+	}
+
 	// ── API: LẤY PHÒNG TRỐNG THEO NGÀY (JSON) ─────────────────
 
 	private void handleGetAvailableRooms(HttpServletRequest req, HttpServletResponse resp) throws IOException {
@@ -458,10 +585,18 @@ public class OwnerServlet extends HttpServlet {
 		java.io.PrintWriter out = resp.getWriter();
 
 		if (hotelId <= 0 || !hotelDAO.isOwner(hotelId, owner.getId())) {
+			resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
 			out.print("{\"error\":\"Không có quyền\"}");
 			return;
 		}
-		if (checkIn == null || checkOut == null || !checkOut.isAfter(checkIn)) {
+		if (hotelDAO.findActiveById(hotelId) == null) {
+			resp.setStatus(HttpServletResponse.SC_CONFLICT);
+			out.print("{\"error\":\"Khách sạn chưa được Admin duyệt hoặc hiện không nhận đặt phòng.\"}");
+			return;
+		}
+		if (checkIn == null || checkOut == null || checkIn.isBefore(java.time.LocalDate.now())
+				|| !checkOut.isAfter(checkIn)) {
+			resp.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 			out.print("{\"error\":\"Ngày không hợp lệ\"}");
 			return;
 		}
@@ -473,9 +608,29 @@ public class OwnerServlet extends HttpServlet {
 			if (rt.getStatus() != com.hotelBooking.model.RoomType.Status.ACTIVE) {
 				continue;
 			}
-			java.util.List<java.util.Map<String, Object>> avail = roomDAO.findAvailableByRoomTypeAndDates(rt.getId(),
-					checkIn, checkOut);
-			if (avail.isEmpty()) {
+			int physicalRoomCount = roomDAO.countPhysicalRoomsByRoomType(rt.getId());
+			if (physicalRoomCount < 0) {
+				resp.sendError(500, "Không thể kiểm tra tồn kho phòng.");
+				return;
+			}
+			java.util.List<java.util.Map<String, Object>> avail = physicalRoomCount > 0
+					? roomDAO.findAvailableByRoomTypeAndDates(rt.getId(), checkIn, checkOut)
+					: new java.util.ArrayList<>();
+			int availableCount = avail.size();
+			int inventoryAvailability = bookingDAO.countAvailableRooms(rt.getId(), checkIn, checkOut);
+			if (inventoryAvailability < 0) {
+				resp.sendError(500, "Không thể kiểm tra tình trạng phòng.");
+				return;
+			}
+			if (physicalRoomCount == 0) {
+				availableCount = inventoryAvailability;
+			} else {
+				availableCount = Math.min(availableCount, inventoryAvailability);
+				if (avail.size() > availableCount) {
+					avail = new java.util.ArrayList<>(avail.subList(0, availableCount));
+				}
+			}
+			if (availableCount == 0) {
 				continue;
 			}
 			java.math.BigDecimal price = roomTypeDAO.getEffectivePrice(rt.getId(), checkIn, checkOut);
@@ -486,7 +641,7 @@ public class OwnerServlet extends HttpServlet {
 			json.append("{\"id\":").append(rt.getId()).append(",\"name\":\"").append(esc(rt.getName())).append("\"")
 					.append(",\"bedType\":\"").append(rt.getBedType() != null ? esc(rt.getBedType()) : "").append("\"")
 					.append(",\"maxGuests\":").append(rt.getMaxGuests()).append(",\"pricePerNight\":").append(price)
-					.append(",\"availableCount\":").append(avail.size()).append(",\"rooms\":[");
+					.append(",\"availableCount\":").append(availableCount).append(",\"rooms\":[");
 			boolean fr = true;
 			for (java.util.Map<String, Object> r : avail) {
 				if (!fr) {
@@ -577,17 +732,13 @@ public class OwnerServlet extends HttpServlet {
 					+ MessageUtil.encode("Thanh toán VNPay thành công! Mã GD: " + transactionNo));
 		} else {
 			boolean failed = paymentDAO.markVnpayAsFailed(bookingId, txnRef, callbackAmount);
-			User owner = getOwner(req);
-			if (owner != null && failed) {
-				bookingDAO.cancelByCustomer(bookingId, owner.getId(), "Huỷ thanh toán VNPay");
-			}
 			if (!failed) {
 				resp.sendRedirect(req.getContextPath() + "/owner/bookings/detail?id=" + bookingId + "&error="
 						+ MessageUtil.encode("Phản hồi thanh toán không còn hiệu lực."));
 				return;
 			}
-			resp.sendRedirect(req.getContextPath() + "/owner/bookings?error="
-					+ MessageUtil.encode("Đã huỷ đơn đặt phòng do thanh toán VNPay không thành công."));
+			resp.sendRedirect(req.getContextPath() + "/owner/bookings/detail?id=" + bookingId + "&error="
+					+ MessageUtil.encode("Thanh toán VNPay đã bị hủy. Đơn vẫn còn hiệu lực; bạn có thể thu cọc trực tiếp."));
 		}
 	}
 
@@ -712,20 +863,23 @@ public class OwnerServlet extends HttpServlet {
 		String status = req.getParameter("status");
 		int selectedHotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
 		int page = Math.max(1, ValidationUtil.parseInt(req.getParameter("page"), 1));
-		int offset = (page - 1) * PAGE_SIZE;
 
 		List<Hotel> hotels = hotelDAO.findByOwner(ownerId);
 
-		// Cross-hotel: load tất cả booking của owner
-		List<Booking> bookings = bookingDAO.findByOwner(ownerId, status, offset, PAGE_SIZE);
-		int total = bookingDAO.countByOwner(ownerId, status);
+		int total = bookingDAO.countByOwner(ownerId, selectedHotelId, status);
 		int totalPages = (int) Math.ceil((double) total / PAGE_SIZE);
+		if (page > totalPages) {
+			page = totalPages > 0 ? totalPages : 1;
+		}
+		int offset = (page - 1) * PAGE_SIZE;
+		List<Booking> bookings = bookingDAO.findByOwner(ownerId, selectedHotelId, status, offset, PAGE_SIZE);
 
 		req.setAttribute("hotels", hotels);
 		req.setAttribute("bookings", bookings);
 		req.setAttribute("statusFilter", status);
 		req.setAttribute("selectedHotelId", selectedHotelId);
 		req.setAttribute("currentPage", page);
+		req.setAttribute("pageSize", PAGE_SIZE);
 		req.setAttribute("totalPages", totalPages);
 		req.setAttribute("total", total);
 		injectOwnerNotif(req, ownerId);
@@ -762,7 +916,7 @@ public class OwnerServlet extends HttpServlet {
 		boolean ok = bookingDAO.confirmByOwner(bookingId, hotelId);
 		if (ok) {
 			// Gửi thông báo cho customer
-			notifDAO.create(b.getCustomerId(), "Đặt phòng đã được xác nhận",
+			notifyRegisteredCustomer(b, "Đặt phòng đã được xác nhận",
 					"Đơn #" + bookingId + " tại " + b.getHotelName() + " đã được xác nhận.",
 					req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
 		}
@@ -805,7 +959,7 @@ public class OwnerServlet extends HttpServlet {
 		if (canCheckIn) {
 			ok = bookingDAO.updateStatus(bookingId, com.hotelBooking.model.Booking.Status.CHECKED_IN);
 			if (ok) {
-				notifDAO.create(b.getCustomerId(), "Check-in được xác nhận",
+				notifyRegisteredCustomer(b, "Check-in được xác nhận",
 						"Đơn #" + bookingId + " tại " + b.getHotelName() + " đã được check-in.",
 						req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
 			}
@@ -833,11 +987,21 @@ public class OwnerServlet extends HttpServlet {
 
 		long depositAmount = b.getTotalPrice().longValue() * 30 / 100;
 		if (b.getPayment() == null) {
-			paymentDAO.createPending(bookingId, java.math.BigDecimal.valueOf(depositAmount),
+			int paymentId = paymentDAO.createPending(bookingId, java.math.BigDecimal.valueOf(depositAmount),
 					com.hotelBooking.model.Payment.Method.CASH);
+			if (paymentId < 0) {
+				resp.sendRedirect(req.getContextPath() + "/owner/bookings/detail?id=" + bookingId + "&error="
+						+ MessageUtil.encode("Không thể tạo thông tin thu cọc. Vui lòng thử lại."));
+				return;
+			}
 		} else {
-			paymentDAO.updateMethodAndAmount(bookingId, b.getPayment().getMethod(),
-					java.math.BigDecimal.valueOf(depositAmount));
+			boolean prepared = paymentDAO.updateMethodAndAmount(bookingId,
+					com.hotelBooking.model.Payment.Method.CASH, java.math.BigDecimal.valueOf(depositAmount));
+			if (!prepared) {
+				resp.sendRedirect(req.getContextPath() + "/owner/bookings/detail?id=" + bookingId + "&error="
+						+ MessageUtil.encode("Không thể cập nhật thông tin thu cọc. Vui lòng tải lại trang."));
+				return;
+			}
 		}
 		boolean ok = paymentDAO.markAsPaid(bookingId, "DEPOSIT-CASH-" + bookingId);
 
@@ -866,7 +1030,7 @@ public class OwnerServlet extends HttpServlet {
 
 		boolean ok = paymentDAO.markRemainingAsPaid(bookingId, "CASH-" + bookingId + "-REMAINING");
 		if (ok) {
-			notifDAO.create(b.getCustomerId(), "🧾 Hóa đơn thanh toán điện tử",
+			notifyRegisteredCustomer(b, "🧾 Hóa đơn thanh toán điện tử",
 					"Cảm ơn bạn đã thanh toán. Đơn #" + bookingId + " tại " + b.getHotelName()
 							+ " đã thu đủ số tiền còn lại. Vui lòng xem chi tiết biên lai tại link bên dưới.",
 					req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
@@ -937,15 +1101,16 @@ public class OwnerServlet extends HttpServlet {
 		if (canCheckOut) {
 			ok = bookingDAO.updateStatus(bookingId, com.hotelBooking.model.Booking.Status.COMPLETED);
 			if (ok) {
-				notifDAO.create(b.getCustomerId(), "🌟 Cảm ơn và khảo sát dịch vụ",
+				notifyRegisteredCustomer(b, "🌟 Cảm ơn và khảo sát dịch vụ",
 						"Cảm ơn bạn đã lưu trú tại " + b.getHotelName()
 								+ ". Vui lòng dành chút thời gian để đánh giá trải nghiệm của bạn nhé!",
 						req.getContextPath() + "/customer/booking/detail?id=" + bookingId + "#reviews");
 
 				// Gửi thêm hóa đơn điện tử tự động
-				com.hotelBooking.dao.UserDAO userDAO = new com.hotelBooking.dao.UserDAO();
-				com.hotelBooking.model.User customer = userDAO.findById(b.getCustomerId());
-				com.hotelBooking.util.EmailUtil.sendInvoiceAsync(b, customer);
+				User customer = b.getCustomerId() > 0 ? userDAO.findById(b.getCustomerId()) : null;
+				if (customer != null && customer.isCustomer()) {
+					com.hotelBooking.util.EmailUtil.sendInvoiceAsync(b, customer);
+				}
 			}
 		}
 
@@ -983,7 +1148,7 @@ public class OwnerServlet extends HttpServlet {
 				ValidationUtil.notBlank(reason) ? reason : "Khách sạn không thể nhận yêu cầu này");
 
 		if (ok) {
-			notifDAO.create(b.getCustomerId(), "⚠️ Thông báo hủy/thay đổi phòng",
+			notifyRegisteredCustomer(b, "⚠️ Thông báo hủy/thay đổi phòng",
 					"Rất tiếc, đơn #" + bookingId + " đã bị từ chối/hủy. Lý do: "
 							+ (ValidationUtil.notBlank(reason) ? reason : "Khách sạn không thể nhận yêu cầu này"),
 					req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
@@ -1054,6 +1219,16 @@ public class OwnerServlet extends HttpServlet {
 		req.setAttribute("upcomingCheckIns", bookingDAO.upcomingCheckInsByOwner(ownerId, 3));
 	}
 
+	private void notifyRegisteredCustomer(Booking booking, String title, String message, String linkUrl) {
+		if (booking.getCustomerId() <= 0) {
+			return;
+		}
+		User customer = userDAO.findById(booking.getCustomerId());
+		if (customer != null && customer.isCustomer()) {
+			notifDAO.create(customer.getId(), title, message, linkUrl);
+		}
+	}
+
 	/** Xem chi tiết 1 booking – hiển thị thông tin liên hệ khách hàng */
 	private void showBookingDetail(HttpServletRequest req, HttpServletResponse resp)
 			throws ServletException, IOException {
@@ -1079,6 +1254,165 @@ public class OwnerServlet extends HttpServlet {
 		req.setAttribute("booking", b);
 		injectOwnerNotif(req, owner.getId());
 		req.getRequestDispatcher("/views/owner/booking-detail.jsp").forward(req, resp);
+	}
+
+	private void showBookingEditForm(HttpServletRequest req, HttpServletResponse resp)
+			throws ServletException, IOException {
+		User owner = getOwner(req);
+		int bookingId = ValidationUtil.parseInt(req.getParameter("id"), 0);
+		Booking booking = bookingDAO.findById(bookingId);
+		if (booking == null) {
+			resp.sendError(404);
+			return;
+		}
+		if (!hotelDAO.isOwner(booking.getHotelId(), owner.getId())) {
+			resp.sendError(403);
+			return;
+		}
+		renderBookingEditForm(req, resp, owner, booking, req.getParameter("error"));
+	}
+
+	private void renderBookingEditForm(HttpServletRequest req, HttpServletResponse resp, User owner, Booking booking,
+			String error) throws ServletException, IOException {
+		req.setAttribute("booking", booking);
+		req.setAttribute("roomTypes", roomTypeDAO.findByHotelForOwner(booking.getHotelId()));
+		req.setAttribute("editError", error);
+		req.setAttribute("formSubmitted", Boolean.FALSE);
+		injectOwnerNotif(req, owner.getId());
+		req.getRequestDispatcher("/views/owner/booking-edit.jsp").forward(req, resp);
+	}
+
+	private void handleBookingEdit(HttpServletRequest req, HttpServletResponse resp)
+			throws ServletException, IOException {
+		User owner = getOwner(req);
+		int bookingId = ValidationUtil.parseInt(req.getParameter("bookingId"), 0);
+		Booking booking = bookingDAO.findById(bookingId);
+		if (booking == null) {
+			resp.sendError(404);
+			return;
+		}
+		if (!hotelDAO.isOwner(booking.getHotelId(), owner.getId())) {
+			resp.sendError(403);
+			return;
+		}
+
+		java.time.LocalDate checkIn = ValidationUtil.parseDate(req.getParameter("checkIn"));
+		java.time.LocalDate checkOut = ValidationUtil.parseDate(req.getParameter("checkOut"));
+		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
+		int numRooms = ValidationUtil.parseInt(req.getParameter("numRooms"), 0);
+		int numGuests = ValidationUtil.parseInt(req.getParameter("numGuests"), 0);
+		String specialRequest = req.getParameter("specialRequest");
+		String error = null;
+		RoomType roomType = roomTypeDAO.findById(roomTypeId);
+
+		if (checkIn == null || checkOut == null || !checkOut.isAfter(checkIn)
+				|| checkIn.isBefore(java.time.LocalDate.now())) {
+			error = "Ngày nhận phòng phải từ hôm nay trở đi và ngày trả phòng phải sau ngày nhận phòng.";
+		} else if (numRooms < 1 || numGuests < 1) {
+			error = "Số phòng và số khách phải lớn hơn 0.";
+		} else if (roomType == null || !roomType.isActive() || roomType.getHotelId() != booking.getHotelId()) {
+			error = "Loại phòng không hợp lệ hoặc không còn hoạt động.";
+		} else if (numGuests > roomType.getMaxGuests() * numRooms) {
+			error = "Số khách vượt quá sức chứa của loại phòng đã chọn.";
+		}
+
+		BigDecimal totalPrice = null;
+		if (error == null) {
+			BigDecimal pricePerNight = roomTypeDAO.getEffectivePrice(roomTypeId, checkIn, checkOut);
+			if (pricePerNight == null || pricePerNight.signum() <= 0) {
+				error = "Không thể xác định giá phòng cho khoảng ngày đã chọn.";
+			} else {
+				long nights = java.time.temporal.ChronoUnit.DAYS.between(checkIn, checkOut);
+				totalPrice = pricePerNight.multiply(BigDecimal.valueOf(nights))
+						.multiply(BigDecimal.valueOf(numRooms));
+			}
+		}
+
+		BookingDAO.OwnerUpdateResult result = null;
+		if (error == null) {
+			result = bookingDAO.updateByOwner(bookingId, owner.getId(), roomTypeId, checkIn, checkOut, numGuests,
+					numRooms, totalPrice, specialRequest);
+			if (result == BookingDAO.OwnerUpdateResult.UPDATED) {
+				User customer = userDAO.findById(booking.getCustomerId());
+				if (customer != null && customer.isCustomer()) {
+					notifDAO.create(customer.getId(), "Đơn đặt phòng đã được cập nhật",
+							"Thông tin đơn đặt phòng #" + bookingId + " đã được chủ khách sạn cập nhật.",
+							req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
+				}
+				resp.sendRedirect(req.getContextPath() + "/owner/bookings/detail?id=" + bookingId + "&msg="
+						+ MessageUtil.encode("Đã cập nhật đơn đặt phòng."));
+				return;
+			} else if (result == BookingDAO.OwnerUpdateResult.NOT_FOUND) {
+				resp.sendError(404);
+				return;
+			} else if (result == BookingDAO.OwnerUpdateResult.NOT_EDITABLE) {
+				error = "Chỉ có thể sửa đơn đang chờ duyệt hoặc đã xác nhận.";
+			} else if (result == BookingDAO.OwnerUpdateResult.PAYMENT_ALREADY_PAID) {
+				error = "Không thể sửa đơn đã thanh toán hoặc có giao dịch hoàn tiền.";
+			} else if (result == BookingDAO.OwnerUpdateResult.ROOM_ALREADY_ASSIGNED) {
+				error = "Không thể sửa vì đơn đã được gán phòng cụ thể.";
+			} else if (result == BookingDAO.OwnerUpdateResult.NO_AVAILABILITY) {
+				error = "Không còn đủ phòng trống cho lựa chọn này.";
+			} else {
+				error = "Cập nhật thất bại do lỗi dữ liệu. Vui lòng thử lại.";
+			}
+		}
+
+		req.setAttribute("booking", booking);
+		req.setAttribute("roomTypes", roomTypeDAO.findByHotelForOwner(booking.getHotelId()));
+		req.setAttribute("editError", error);
+		req.setAttribute("formSubmitted", Boolean.TRUE);
+		req.setAttribute("formCheckIn", req.getParameter("checkIn"));
+		req.setAttribute("formCheckOut", req.getParameter("checkOut"));
+		req.setAttribute("formRoomTypeId", roomTypeId);
+		req.setAttribute("formNumRooms", req.getParameter("numRooms"));
+		req.setAttribute("formNumGuests", req.getParameter("numGuests"));
+		req.setAttribute("formSpecialRequest", specialRequest);
+		injectOwnerNotif(req, owner.getId());
+		req.getRequestDispatcher("/views/owner/booking-edit.jsp").forward(req, resp);
+	}
+
+	private void handleBookingCancel(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+		User owner = getOwner(req);
+		int bookingId = ValidationUtil.parseInt(req.getParameter("bookingId"), 0);
+		Booking booking = bookingDAO.findById(bookingId);
+		if (booking == null) {
+			resp.sendError(404);
+			return;
+		}
+		if (!hotelDAO.isOwner(booking.getHotelId(), owner.getId())) {
+			resp.sendError(403);
+			return;
+		}
+		String reason = req.getParameter("reason");
+		if (!ValidationUtil.notBlank(reason)) {
+			reason = "Chủ khách sạn hủy đơn";
+		}
+		BookingDAO.OwnerCancelResult result = bookingDAO.cancelByOwner(bookingId, owner.getId(), reason.trim());
+		if (result == BookingDAO.OwnerCancelResult.CANCELLED) {
+			User customer = userDAO.findById(booking.getCustomerId());
+			if (customer != null && customer.isCustomer()) {
+				notifDAO.create(customer.getId(), "Đơn đặt phòng đã bị hủy",
+						"Đơn đặt phòng #" + bookingId + " tại " + booking.getHotelName()
+								+ " đã được chủ khách sạn hủy. Lý do: " + reason.trim(),
+						req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
+			}
+			resp.sendRedirect(req.getContextPath() + "/owner/bookings?msg="
+					+ MessageUtil.encode("Đã hủy đơn đặt phòng. Lịch sử vẫn được lưu."));
+			return;
+		}
+		String message;
+		if (result == BookingDAO.OwnerCancelResult.NOT_FOUND) {
+			resp.sendError(404);
+			return;
+		} else if (result == BookingDAO.OwnerCancelResult.PAYMENT_ALREADY_PAID) {
+			message = "Không thể hủy đơn đã thanh toán hoặc có giao dịch hoàn tiền.";
+		} else if (result == BookingDAO.OwnerCancelResult.NOT_CANCELLABLE) {
+			message = "Chỉ có thể hủy đơn đang chờ duyệt hoặc đã xác nhận.";
+		} else {
+			message = "Hủy đơn thất bại do lỗi dữ liệu. Vui lòng thử lại.";
+		}
+		resp.sendRedirect(req.getContextPath() + "/owner/bookings?error=" + MessageUtil.encode(message));
 	}
 
 	/** Đánh dấu đã đọc notification */
@@ -1139,7 +1473,7 @@ public class OwnerServlet extends HttpServlet {
 
 		boolean ok = paymentDAO.markAsPaid(bookingId, "CASH-" + bookingId);
 		if (ok) {
-			notifDAO.create(b.getCustomerId(), "🧾 Hóa đơn thanh toán điện tử",
+			notifyRegisteredCustomer(b, "🧾 Hóa đơn thanh toán điện tử",
 					"Thanh toán cho đơn #" + bookingId + " tại " + b.getHotelName()
 							+ " đã được xác nhận. Vui lòng xem hóa đơn chi tiết tại link đính kèm.",
 					req.getContextPath() + "/customer/booking/detail?id=" + bookingId);
@@ -1334,133 +1668,6 @@ public class OwnerServlet extends HttpServlet {
 
 		resp.sendRedirect(req.getContextPath() + "/owner/bookings/detail?id=" + booking.getId() + "&msg="
 				+ MessageUtil.encode("Đặt phòng thành công! Booking #" + booking.getId()));
-	}
-
-	// ── QUẢN LÝ VẬT TƯ ────────────────────────────────────────────
-
-	private void showSupplies(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-		User owner = getOwner(req);
-		int ownerId = owner.getId();
-		List<Hotel> hotels = hotelDAO.findByOwner(ownerId);
-		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
-		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
-		int roomNum = ValidationUtil.parseInt(req.getParameter("roomNum"), 0);
-
-		Hotel selectedHotel = null;
-		RoomType selectedRoomType = null; // loại phòng đã chọn (bước 2)
-		RoomType selectedRoom = null; // = selectedRoomType khi đã chọn phòng cụ thể (bước 3)
-		List<RoomType> roomTypes = new java.util.ArrayList<>();
-		java.util.List<com.hotelBooking.model.RoomSupply> supplies = new java.util.ArrayList<>();
-
-		if (hotelId > 0 && hotelDAO.isOwner(hotelId, ownerId)) {
-			for (Hotel h : hotels) {
-				if (h.getId() == hotelId) {
-					selectedHotel = h;
-					break;
-				}
-			}
-			roomTypes = roomTypeDAO.findByHotelForOwner(hotelId);
-
-			if (roomTypeId > 0) {
-				selectedRoomType = roomTypeDAO.findById(roomTypeId);
-				// Chỉ load supplies khi đã chọn phòng cụ thể (roomNum > 0)
-				if (roomNum > 0 && selectedRoomType != null) {
-					selectedRoom = selectedRoomType;
-					supplies = supplyDAO.findByRoomType(roomTypeId);
-				}
-			}
-		}
-
-		req.setAttribute("hotels", hotels);
-		req.setAttribute("selectedHotel", selectedHotel);
-		req.setAttribute("selectedRoomType", selectedRoomType); // loại phòng (bước 2)
-		req.setAttribute("selectedRoom", selectedRoom); // phòng cụ thể (bước 3)
-		req.setAttribute("selectedRoomNum", roomNum > 0 ? roomNum : null);
-		req.setAttribute("roomTypes", roomTypes);
-		req.setAttribute("supplies", supplies);
-		injectOwnerNotif(req, ownerId);
-		req.getRequestDispatcher("/views/owner/supply-manage.jsp").forward(req, resp);
-	}
-
-	private void handleSupplyAdd(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-		User owner = getOwner(req);
-		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
-		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
-		int roomNum = ValidationUtil.parseInt(req.getParameter("roomNum"), 0);
-
-		if (!hotelDAO.isOwner(hotelId, owner.getId())) {
-			resp.sendError(403);
-			return;
-		}
-
-		RoomSupply s = buildSupplyFromRequest(req, roomTypeId);
-		supplyDAO.insert(s);
-		String roomNumPart = roomNum > 0 ? "&roomNum=" + roomNum : "";
-		resp.sendRedirect(req.getContextPath() + "/owner/supplies?hotelId=" + hotelId + "&roomTypeId=" + roomTypeId
-				+ roomNumPart + "&msg=" + MessageUtil.encode("Đã thêm vật tư thành công"));
-	}
-
-	private void handleSupplyEdit(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-		User owner = getOwner(req);
-		int id = ValidationUtil.parseInt(req.getParameter("id"), 0);
-		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
-		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
-		int roomNum = ValidationUtil.parseInt(req.getParameter("roomNum"), 0);
-
-		if (!hotelDAO.isOwner(hotelId, owner.getId())) {
-			resp.sendError(403);
-			return;
-		}
-
-		RoomSupply s = buildSupplyFromRequest(req, roomTypeId);
-		s.setId(id);
-		supplyDAO.update(s);
-		String roomNumPart = roomNum > 0 ? "&roomNum=" + roomNum : "";
-		resp.sendRedirect(req.getContextPath() + "/owner/supplies?hotelId=" + hotelId + "&roomTypeId=" + roomTypeId
-				+ roomNumPart + "&msg=" + MessageUtil.encode("Cập nhật vật tư thành công"));
-	}
-
-	private void handleSupplyDelete(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-		User owner = getOwner(req);
-		int id = ValidationUtil.parseInt(req.getParameter("id"), 0);
-		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
-		int roomTypeId = ValidationUtil.parseInt(req.getParameter("roomTypeId"), 0);
-		int roomNum = ValidationUtil.parseInt(req.getParameter("roomNum"), 0);
-
-		if (!hotelDAO.isOwner(hotelId, owner.getId())) {
-			resp.sendError(403);
-			return;
-		}
-
-		supplyDAO.delete(id, roomTypeId);
-		String roomNumPart = roomNum > 0 ? "&roomNum=" + roomNum : "";
-		resp.sendRedirect(req.getContextPath() + "/owner/supplies?hotelId=" + hotelId + "&roomTypeId=" + roomTypeId
-				+ roomNumPart + "&msg=" + MessageUtil.encode("Đã xóa vật tư"));
-	}
-
-	private RoomSupply buildSupplyFromRequest(HttpServletRequest req, int roomTypeId) {
-		RoomSupply s = new RoomSupply();
-		s.setRoomTypeId(roomTypeId);
-		s.setName(req.getParameter("name"));
-		s.setUnit(req.getParameter("unit"));
-		s.setQuantity(ValidationUtil.parseInt(req.getParameter("quantity"), 0));
-		try {
-			String p = req.getParameter("pricePerUnit");
-			if (ValidationUtil.notBlank(p)) {
-				s.setPricePerUnit(new BigDecimal(p.replace(",", "")));
-			}
-		} catch (NumberFormatException ignored) {
-		}
-		try {
-			String cat = req.getParameter("category");
-			if (ValidationUtil.notBlank(cat)) {
-				s.setCategory(RoomSupply.Category.valueOf(cat));
-			}
-		} catch (Exception e) {
-			s.setCategory(RoomSupply.Category.OTHER);
-		}
-		s.setNotes(req.getParameter("notes"));
-		return s;
 	}
 
 	private Hotel buildHotelFromRequest(HttpServletRequest req, int ownerId) {

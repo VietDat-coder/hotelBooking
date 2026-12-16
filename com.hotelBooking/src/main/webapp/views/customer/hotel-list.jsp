@@ -154,11 +154,19 @@
 								</label>
 								<label class="bk-check-item">
 									<input type="radio" name="minStars" value="4" <c:if test="${minStars==4}">checked</c:if>>
-									<span>Từ 4 sao trở lên</span>
+									<span>4 sao</span>
 								</label>
 								<label class="bk-check-item">
 									<input type="radio" name="minStars" value="3" <c:if test="${minStars==3}">checked</c:if>>
-									<span>Từ 3 sao trở lên</span>
+									<span>3 sao</span>
+								</label>
+								<label class="bk-check-item">
+									<input type="radio" name="minStars" value="2" <c:if test="${minStars==2}">checked</c:if>>
+									<span>2 sao</span>
+								</label>
+								<label class="bk-check-item">
+									<input type="radio" name="minStars" value="1" <c:if test="${minStars==1}">checked</c:if>>
+									<span>1 sao</span>
 								</label>
 							</div>
 						</div>
@@ -181,7 +189,11 @@
 								</label>
 								<label class="bk-check-item">
 									<input type="radio" name="minRating" value="3" <c:if test="${minRating==3}">checked</c:if>>
-									<span>Tốt: 3.0+</span>
+									<span>Tốt: 3+</span>
+								</label>
+								<label class="bk-check-item">
+									<input type="radio" name="minRating" value="2" <c:if test="${minRating==2}">checked</c:if>>
+									<span>Trung bình</span>
 								</label>
 							</div>
 						</div>

@@ -121,6 +121,10 @@
 																	style="display: flex; justify-content: center; align-items: center;">
 																	<div style="width: 250px; height: 250px;">
 																		<canvas id="roomStatusChart"></canvas>
+																		<div id="roomStatusEmpty"
+																			style="display:none;height:250px;align-items:center;justify-content:center;text-align:center;color:#9ca3af;">
+																			<span>Chưa có dữ liệu trạng thái phòng</span>
+																		</div>
 																	</div>
 																</div>
 															</div>
@@ -355,10 +359,18 @@
 									new Chart(ctxRevenue, {
 										type: 'line',
 										data: {
-											labels: ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'],
+											labels: [
+												<c:forEach var="day" items="${revenue7Days}" varStatus="st">
+													'<c:out value="${day.label}" />'<c:if test="${!st.last}">,</c:if>
+												</c:forEach>
+											],
 											datasets: [{
 												label: 'Doanh thu (Triệu VNĐ)',
-												data: [12, 19, 15, 25, 22, 30, 28],
+												data: [
+													<c:forEach var="day" items="${revenue7Days}" varStatus="st">
+														${day.revenueMillions}<c:if test="${!st.last}">,</c:if>
+													</c:forEach>
+												],
 												borderColor: '#10b981',
 												backgroundColor: 'rgba(16, 185, 129, 0.1)',
 												borderWidth: 2,
@@ -381,17 +393,26 @@
 
 								const ctxRoom = document.getElementById('roomStatusChart');
 								if (ctxRoom) {
+									const roomStatusData = [
+										${roomStatusCounts.available},
+										${roomStatusCounts.occupied},
+										${roomStatusCounts.maintenance}
+									];
+									if (roomStatusData.reduce((sum, value) => sum + value, 0) === 0) {
+										ctxRoom.style.display = 'none';
+										document.getElementById('roomStatusEmpty').style.display = 'flex';
+										return;
+									}
 									new Chart(ctxRoom, {
 										type: 'doughnut',
 										data: {
-											labels: ['Trống', 'Có khách', 'Bảo trì', 'Dọn dẹp'],
+											labels: ['Trống', 'Có khách', 'Bảo trì'],
 											datasets: [{
-												data: [45, 30, 5, 20],
+												data: roomStatusData,
 												backgroundColor: [
 													'#10b981', // Trống (Green)
 													'#3b82f6', // Có khách (Blue)
-													'#ef4444', // Bảo trì (Red)
-													'#f59e0b'  // Dọn dẹp (Yellow)
+													'#ef4444'  // Bảo trì (Red)
 												],
 												borderWidth: 0
 											}]

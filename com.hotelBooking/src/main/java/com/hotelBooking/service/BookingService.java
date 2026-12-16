@@ -59,7 +59,13 @@ public class BookingService {
 
 	public BookingResult createBooking(int customerId, int roomTypeId, LocalDate checkIn, LocalDate checkOut,
 			int numGuests, int numRooms, Payment.Method paymentMethod, String specialRequest) {
+		return createBooking(customerId, roomTypeId, checkIn, checkOut, numGuests, numRooms, paymentMethod,
+				specialRequest, null, null, null);
+	}
 
+	public BookingResult createBooking(int customerId, int roomTypeId, LocalDate checkIn, LocalDate checkOut,
+			int numGuests, int numRooms, Payment.Method paymentMethod, String specialRequest, String guestName,
+			String guestEmail, String guestPhone) {
 		if (checkIn == null || checkOut == null) {
 			return BookingResult.fail("Ngày check-in và check-out không được để trống.");
 		}
@@ -118,6 +124,9 @@ public class BookingService {
 
 		Booking booking = new Booking(customerId, roomType.getHotelId(), roomTypeId, checkIn, checkOut, numGuests,
 				numRooms, totalPrice, specialRequest);
+		booking.setGuestName(guestName);
+		booking.setGuestEmail(guestEmail);
+		booking.setGuestPhone(guestPhone);
 
 		int newId;
 		if (autoAccept) {

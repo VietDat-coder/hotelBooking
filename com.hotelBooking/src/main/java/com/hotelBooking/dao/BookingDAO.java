@@ -23,18 +23,21 @@ public class BookingDAO {
 
 	private static final Logger LOGGER = Logger.getLogger(BookingDAO.class.getName());
 
-	private static final String SELECT_FULL = "SELECT b.id, b.customer_id, b.hotel_id, b.room_type_id, "
+	private static final String SELECT_FULL = "SELECT b.id, b.customer_id, b.guest_name, b.guest_email, b.guest_phone, "
+			+ "       b.hotel_id, b.room_type_id, "
 			+ "       b.check_in, b.check_out, b.num_guests, b.num_rooms, "
 			+ "       b.total_price, b.status, b.cancel_reason, b.special_request, "
-			+ "       b.created_at, b.updated_at, " + "       u.full_name  AS customer_name, "
-			+ "       u.phone      AS customer_phone, " + "       u.email      AS customer_email, "
+			+ "       b.created_at, b.updated_at, "
+			+ "       COALESCE(u.full_name, b.guest_name) AS customer_name, "
+			+ "       COALESCE(u.phone, b.guest_phone) AS customer_phone, "
+			+ "       COALESCE(u.email, b.guest_email) AS customer_email, "
 			+ "       h.name       AS hotel_name, " + "       h.address    AS hotel_address, "
 			+ "       ho.full_name AS owner_name, " + "       ho.phone     AS owner_phone, "
 			+ "       ho.email     AS owner_email, " + "       rt.name      AS room_type_name, "
 			+ "       (SELECT image_url FROM room_type_images "
 			+ "        WHERE room_type_id = b.room_type_id AND is_primary = 1 LIMIT 1) AS room_image, "
 			+ "       p.status     AS pay_status, " + "       p.method     AS pay_method, "
-			+ "       p.amount     AS pay_amount " + "FROM bookings b " + "JOIN users      u  ON b.customer_id  = u.id "
+			+ "       p.amount     AS pay_amount " + "FROM bookings b " + "LEFT JOIN users u ON b.customer_id = u.id "
 			+ "JOIN hotels     h  ON b.hotel_id     = h.id " + "JOIN users      ho ON h.owner_id     = ho.id "
 			+ "JOIN room_types rt ON b.room_type_id = rt.id " + "LEFT JOIN payments p ON p.booking_id = b.id ";
 
@@ -64,6 +67,25 @@ public class BookingDAO {
 		} catch (SQLException e) {
 			LOGGER.log(Level.SEVERE, "checkAvailability() thất bại", e);
 			return false;
+		}
+	}
+
+	public int countAvailableRooms(int roomTypeId, LocalDate checkIn, LocalDate checkOut) {
+		String sql = "SELECT rt.total_rooms - COALESCE(SUM(b.num_rooms), 0) AS available_rooms "
+				+ "FROM room_types rt LEFT JOIN bookings b ON b.room_type_id=rt.id "
+				+ "AND b.status IN ('PENDING','CONFIRMED','CHECKED_IN') "
+				+ "AND b.check_in < ? AND b.check_out > ? "
+				+ "WHERE rt.id=? AND rt.status='ACTIVE' GROUP BY rt.id, rt.total_rooms";
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setDate(1, Date.valueOf(checkOut));
+			ps.setDate(2, Date.valueOf(checkIn));
+			ps.setInt(3, roomTypeId);
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() ? Math.max(0, rs.getInt("available_rooms")) : 0;
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "countAvailableRooms() roomTypeId=" + roomTypeId, e);
+			return -1;
 		}
 	}
 
@@ -106,22 +128,23 @@ public class BookingDAO {
 	// ==========================================================
 
 	public Booking create(Booking booking) {
-		String sql = "INSERT INTO bookings " + "  (customer_id, hotel_id, room_type_id, check_in, check_out, "
+		String sql = "INSERT INTO bookings "
+				+ "  (customer_id, guest_name, guest_email, guest_phone, hotel_id, room_type_id, check_in, check_out, "
 				+ "   num_guests, num_rooms, total_price, status, special_request) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)";
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)";
 
 		try (Connection conn = DBConnection.getConnection();
 				PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
-			ps.setInt(1, booking.getCustomerId());
-			ps.setInt(2, booking.getHotelId());
-			ps.setInt(3, booking.getRoomTypeId());
-			ps.setDate(4, Date.valueOf(booking.getCheckIn()));
-			ps.setDate(5, Date.valueOf(booking.getCheckOut()));
-			ps.setInt(6, booking.getNumGuests());
-			ps.setInt(7, booking.getNumRooms());
-			ps.setBigDecimal(8, booking.getTotalPrice());
-			ps.setString(9, booking.getSpecialRequest());
+			setCustomerAndGuest(ps, booking);
+			ps.setInt(5, booking.getHotelId());
+			ps.setInt(6, booking.getRoomTypeId());
+			ps.setDate(7, Date.valueOf(booking.getCheckIn()));
+			ps.setDate(8, Date.valueOf(booking.getCheckOut()));
+			ps.setInt(9, booking.getNumGuests());
+			ps.setInt(10, booking.getNumRooms());
+			ps.setBigDecimal(11, booking.getTotalPrice());
+			ps.setString(12, booking.getSpecialRequest());
 
 			int affected = ps.executeUpdate();
 			if (affected == 0) {
@@ -160,9 +183,10 @@ public class BookingDAO {
 
 
 	public int createPending(Booking booking) {
-		String sql = "INSERT INTO bookings " + "  (customer_id, hotel_id, room_type_id, check_in, check_out, "
+		String sql = "INSERT INTO bookings "
+				+ "  (customer_id, guest_name, guest_email, guest_phone, hotel_id, room_type_id, check_in, check_out, "
 				+ "   num_guests, num_rooms, total_price, status, special_request) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)";
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?)";
 
 		Connection conn = null;
 		try {
@@ -175,15 +199,15 @@ public class BookingDAO {
 			}
 			int newId;
 			try (PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-				ps.setInt(1, booking.getCustomerId());
-				ps.setInt(2, booking.getHotelId());
-				ps.setInt(3, booking.getRoomTypeId());
-				ps.setDate(4, Date.valueOf(booking.getCheckIn()));
-				ps.setDate(5, Date.valueOf(booking.getCheckOut()));
-				ps.setInt(6, booking.getNumGuests());
-				ps.setInt(7, booking.getNumRooms());
-				ps.setBigDecimal(8, booking.getTotalPrice());
-				ps.setString(9, booking.getSpecialRequest());
+				setCustomerAndGuest(ps, booking);
+				ps.setInt(5, booking.getHotelId());
+				ps.setInt(6, booking.getRoomTypeId());
+				ps.setDate(7, Date.valueOf(booking.getCheckIn()));
+				ps.setDate(8, Date.valueOf(booking.getCheckOut()));
+				ps.setInt(9, booking.getNumGuests());
+				ps.setInt(10, booking.getNumRooms());
+				ps.setBigDecimal(11, booking.getTotalPrice());
+				ps.setString(12, booking.getSpecialRequest());
 
 				ps.executeUpdate();
 				try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -337,15 +361,199 @@ public class BookingDAO {
 	// CẬP NHẬT TRẠNG THÁI
 	// ==========================================================
 
+	public enum OwnerUpdateResult {
+		UPDATED, NOT_FOUND, NOT_EDITABLE, PAYMENT_ALREADY_PAID, ROOM_ALREADY_ASSIGNED, NO_AVAILABILITY, ERROR
+	}
+
+	public OwnerUpdateResult updateByOwner(int bookingId, int ownerId, int roomTypeId, LocalDate checkIn,
+			LocalDate checkOut, int numGuests, int numRooms, BigDecimal totalPrice, String specialRequest) {
+		Connection conn = null;
+		try {
+			conn = DBConnection.getConnection();
+			conn.setAutoCommit(false);
+
+			int oldRoomTypeId;
+			int oldNumRooms;
+			String status;
+			String paymentStatus;
+			String lockSql = "SELECT b.room_type_id, b.num_rooms, b.status, "
+					+ "p.status AS payment_status "
+					+ "FROM bookings b JOIN hotels h ON h.id=b.hotel_id "
+					+ "LEFT JOIN payments p ON p.booking_id=b.id "
+					+ "WHERE b.id=? AND h.owner_id=? FOR UPDATE";
+			try (PreparedStatement ps = conn.prepareStatement(lockSql)) {
+				ps.setInt(1, bookingId);
+				ps.setInt(2, ownerId);
+				try (ResultSet rs = ps.executeQuery()) {
+					if (!rs.next()) {
+						conn.rollback();
+						return OwnerUpdateResult.NOT_FOUND;
+					}
+					oldRoomTypeId = rs.getInt("room_type_id");
+					oldNumRooms = rs.getInt("num_rooms");
+					status = rs.getString("status");
+					paymentStatus = rs.getString("payment_status");
+				}
+			}
+
+			if (!"PENDING".equals(status) && !"CONFIRMED".equals(status)) {
+				conn.rollback();
+				return OwnerUpdateResult.NOT_EDITABLE;
+			}
+			if (isFinanciallySettled(paymentStatus)) {
+				conn.rollback();
+				return OwnerUpdateResult.PAYMENT_ALREADY_PAID;
+			}
+			if (!hasAvailability(conn, roomTypeId, checkIn, checkOut, numRooms, bookingId, true)) {
+				conn.rollback();
+				return OwnerUpdateResult.NO_AVAILABILITY;
+			}
+
+			if ("CONFIRMED".equals(status)) {
+				try (PreparedStatement restore = conn.prepareStatement(
+						"UPDATE room_types SET available_rooms=LEAST(total_rooms, available_rooms+?) WHERE id=?");
+						PreparedStatement reserve = conn.prepareStatement(
+								"UPDATE room_types SET available_rooms=GREATEST(0, available_rooms-?) WHERE id=?")) {
+					restore.setInt(1, oldNumRooms);
+					restore.setInt(2, oldRoomTypeId);
+					restore.executeUpdate();
+					reserve.setInt(1, numRooms);
+					reserve.setInt(2, roomTypeId);
+					if (reserve.executeUpdate() != 1) {
+						conn.rollback();
+						return OwnerUpdateResult.ERROR;
+					}
+				}
+			}
+
+			String updateSql = "UPDATE bookings SET room_type_id=?, check_in=?, check_out=?, num_guests=?, "
+					+ "num_rooms=?, total_price=?, special_request=?, updated_at=NOW() WHERE id=?";
+			try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
+				ps.setInt(1, roomTypeId);
+				ps.setDate(2, Date.valueOf(checkIn));
+				ps.setDate(3, Date.valueOf(checkOut));
+				ps.setInt(4, numGuests);
+				ps.setInt(5, numRooms);
+				ps.setBigDecimal(6, totalPrice);
+				ps.setString(7, specialRequest);
+				ps.setInt(8, bookingId);
+				if (ps.executeUpdate() != 1) {
+					conn.rollback();
+					return OwnerUpdateResult.ERROR;
+				}
+			}
+
+			try (PreparedStatement ps = conn.prepareStatement(
+					"UPDATE payments SET amount=?, status=IF(method='VNPAY' AND status='PENDING','FAILED',status) "
+							+ "WHERE booking_id=? AND status IN ('PENDING','FAILED')")) {
+				ps.setBigDecimal(1, totalPrice);
+				ps.setInt(2, bookingId);
+				ps.executeUpdate();
+			}
+
+			conn.commit();
+			return OwnerUpdateResult.UPDATED;
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "updateByOwner() bookingId=" + bookingId + " ownerId=" + ownerId, e);
+			DBConnection.rollback(conn);
+			return OwnerUpdateResult.ERROR;
+		} finally {
+			if (conn != null) {
+				try {
+					conn.setAutoCommit(true);
+				} catch (SQLException e) {
+					LOGGER.log(Level.WARNING, "updateByOwner() reset auto-commit failed.", e);
+				}
+				DBConnection.closeConnection(conn);
+			}
+		}
+	}
+
+	public enum OwnerCancelResult {
+		CANCELLED, NOT_FOUND, NOT_CANCELLABLE, PAYMENT_ALREADY_PAID, ERROR
+	}
+
+	public OwnerCancelResult cancelByOwner(int bookingId, int ownerId, String reason) {
+		Connection conn = null;
+		try {
+			conn = DBConnection.getConnection();
+			conn.setAutoCommit(false);
+			String status;
+			String paymentStatus;
+			String lockSql = "SELECT b.status, p.status AS payment_status FROM bookings b "
+					+ "JOIN hotels h ON h.id=b.hotel_id LEFT JOIN payments p ON p.booking_id=b.id "
+					+ "WHERE b.id=? AND h.owner_id=? FOR UPDATE";
+			try (PreparedStatement ps = conn.prepareStatement(lockSql)) {
+				ps.setInt(1, bookingId);
+				ps.setInt(2, ownerId);
+				try (ResultSet rs = ps.executeQuery()) {
+					if (!rs.next()) {
+						conn.rollback();
+						return OwnerCancelResult.NOT_FOUND;
+					}
+					status = rs.getString("status");
+					paymentStatus = rs.getString("payment_status");
+				}
+			}
+			if (!"PENDING".equals(status) && !"CONFIRMED".equals(status)) {
+				conn.rollback();
+				return OwnerCancelResult.NOT_CANCELLABLE;
+			}
+			if (isFinanciallySettled(paymentStatus)) {
+				conn.rollback();
+				return OwnerCancelResult.PAYMENT_ALREADY_PAID;
+			}
+
+			try (PreparedStatement ps = conn.prepareStatement(
+					"UPDATE bookings SET status='CANCELLED', cancel_reason=?, updated_at=NOW() "
+							+ "WHERE id=? AND status IN ('PENDING','CONFIRMED')")) {
+				ps.setString(1, reason);
+				ps.setInt(2, bookingId);
+				if (ps.executeUpdate() != 1) {
+					conn.rollback();
+					return OwnerCancelResult.NOT_CANCELLABLE;
+				}
+			}
+			try (PreparedStatement ps = conn.prepareStatement(
+					"UPDATE payments SET status='FAILED' WHERE booking_id=? AND status='PENDING'")) {
+				ps.setInt(1, bookingId);
+				ps.executeUpdate();
+			}
+			conn.commit();
+			return OwnerCancelResult.CANCELLED;
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "cancelByOwner() bookingId=" + bookingId + " ownerId=" + ownerId, e);
+			DBConnection.rollback(conn);
+			return OwnerCancelResult.ERROR;
+		} finally {
+			if (conn != null) {
+				try {
+					conn.setAutoCommit(true);
+				} catch (SQLException e) {
+					LOGGER.log(Level.WARNING, "cancelByOwner() reset auto-commit failed.", e);
+				}
+				DBConnection.closeConnection(conn);
+			}
+		}
+	}
+
+	private boolean isFinanciallySettled(String paymentStatus) {
+		return "PAID".equals(paymentStatus) || "REFUNDED".equals(paymentStatus)
+				|| "PARTIALLY_REFUNDED".equals(paymentStatus);
+	}
+
 	public boolean cancelByCustomer(int bookingId, int customerId, String reason) {
 		String sql = "UPDATE bookings SET status='CANCELLED', cancel_reason=?, updated_at=NOW() "
-				+ "WHERE id=? AND customer_id=? AND status IN ('PENDING','CONFIRMED')";
+				+ "WHERE id=? AND " + (customerId > 0 ? "customer_id=?" : "customer_id IS NULL")
+				+ " AND status IN ('PENDING','CONFIRMED')";
 
 		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 
 			ps.setString(1, reason);
 			ps.setInt(2, bookingId);
-			ps.setInt(3, customerId);
+			if (customerId > 0) {
+				ps.setInt(3, customerId);
+			}
 			return ps.executeUpdate() > 0;
 
 		} catch (SQLException e) {
@@ -372,9 +580,10 @@ public class BookingDAO {
 
 
 	public int createAndConfirm(Booking booking) {
-		String insertSql = "INSERT INTO bookings " + "  (customer_id, hotel_id, room_type_id, check_in, check_out, "
+		String insertSql = "INSERT INTO bookings "
+				+ "  (customer_id, guest_name, guest_email, guest_phone, hotel_id, room_type_id, check_in, check_out, "
 				+ "   num_guests, num_rooms, total_price, status, special_request) "
-				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'CONFIRMED', ?)";
+				+ "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CONFIRMED', ?)";
 
 		Connection conn = null;
 		try {
@@ -388,15 +597,15 @@ public class BookingDAO {
 
 			int newId;
 			try (PreparedStatement ps = conn.prepareStatement(insertSql, Statement.RETURN_GENERATED_KEYS)) {
-				ps.setInt(1, booking.getCustomerId());
-				ps.setInt(2, booking.getHotelId());
-				ps.setInt(3, booking.getRoomTypeId());
-				ps.setDate(4, Date.valueOf(booking.getCheckIn()));
-				ps.setDate(5, Date.valueOf(booking.getCheckOut()));
-				ps.setInt(6, booking.getNumGuests());
-				ps.setInt(7, booking.getNumRooms());
-				ps.setBigDecimal(8, booking.getTotalPrice());
-				ps.setString(9, booking.getSpecialRequest());
+				setCustomerAndGuest(ps, booking);
+				ps.setInt(5, booking.getHotelId());
+				ps.setInt(6, booking.getRoomTypeId());
+				ps.setDate(7, Date.valueOf(booking.getCheckIn()));
+				ps.setDate(8, Date.valueOf(booking.getCheckOut()));
+				ps.setInt(9, booking.getNumGuests());
+				ps.setInt(10, booking.getNumRooms());
+				ps.setBigDecimal(11, booking.getTotalPrice());
+				ps.setString(12, booking.getSpecialRequest());
 				ps.executeUpdate();
 
 				try (ResultSet rs = ps.getGeneratedKeys()) {
@@ -485,10 +694,18 @@ public class BookingDAO {
 
 
 	public List<Booking> findByOwner(int ownerId, String status, int offset, int limit) {
+		return findByOwner(ownerId, 0, status, offset, limit);
+	}
+
+	public List<Booking> findByOwner(int ownerId, int hotelId, String status, int offset, int limit) {
 		List<Booking> list = new ArrayList<>();
 		StringBuilder sql = new StringBuilder(SELECT_FULL + "WHERE h.owner_id = ? ");
 		List<Object> params = new ArrayList<>();
 		params.add(ownerId);
+		if (hotelId > 0) {
+			sql.append("AND h.id = ? ");
+			params.add(hotelId);
+		}
 		if (status != null && !status.isEmpty()) {
 			sql.append("AND b.status = ? ");
 			params.add(status);
@@ -532,10 +749,18 @@ public class BookingDAO {
 	}
 
 	public int countByOwner(int ownerId, String status) {
+		return countByOwner(ownerId, 0, status);
+	}
+
+	public int countByOwner(int ownerId, int hotelId, String status) {
 		StringBuilder sql = new StringBuilder(
 				"SELECT COUNT(*) FROM bookings b JOIN hotels h ON b.hotel_id=h.id WHERE h.owner_id=? ");
 		List<Object> params = new ArrayList<>();
 		params.add(ownerId);
+		if (hotelId > 0) {
+			sql.append("AND h.id=? ");
+			params.add(hotelId);
+		}
 		if (status != null && !status.isEmpty()) {
 			sql.append("AND b.status=? ");
 			params.add(status);
@@ -755,7 +980,7 @@ public class BookingDAO {
 			params.add(dateTo);
 		}
 		if (keyword != null && !keyword.trim().isEmpty()) {
-			sql.append("AND (u.full_name LIKE ? OR h.name LIKE ?) ");
+			sql.append("AND (COALESCE(u.full_name,b.guest_name) LIKE ? OR h.name LIKE ?) ");
 			params.add("%" + keyword.trim() + "%");
 			params.add("%" + keyword.trim() + "%");
 		}
@@ -782,7 +1007,7 @@ public class BookingDAO {
 	/** Admin: đếm tổng booking theo filter */
 	public int countAllAdmin(String status, String dateFrom, String dateTo, String keyword) {
 		StringBuilder sql = new StringBuilder("SELECT COUNT(*) FROM bookings b "
-				+ "JOIN users  u ON b.customer_id = u.id " + "JOIN hotels h ON b.hotel_id    = h.id " + "WHERE 1=1 ");
+				+ "LEFT JOIN users u ON b.customer_id = u.id " + "JOIN hotels h ON b.hotel_id = h.id " + "WHERE 1=1 ");
 		List<Object> params = new ArrayList<>();
 
 		if (status != null && !status.isEmpty()) {
@@ -798,7 +1023,7 @@ public class BookingDAO {
 			params.add(dateTo);
 		}
 		if (keyword != null && !keyword.trim().isEmpty()) {
-			sql.append("AND (u.full_name LIKE ? OR h.name LIKE ?) ");
+			sql.append("AND (COALESCE(u.full_name,b.guest_name) LIKE ? OR h.name LIKE ?) ");
 			params.add("%" + keyword.trim() + "%");
 			params.add("%" + keyword.trim() + "%");
 		}
@@ -916,6 +1141,52 @@ public class BookingDAO {
 	}
 
 	/**
+	 * Doanh thu 7 ngày gần nhất của owner, tính theo ngày trả phòng.
+	 */
+	public java.util.List<java.util.Map<String, Object>> revenueLast7DaysByOwner(int ownerId) {
+		java.util.List<java.util.Map<String, Object>> result = new java.util.ArrayList<>();
+		java.time.LocalDate today = java.time.LocalDate.now();
+		java.time.format.DateTimeFormatter labelFormatter = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
+
+		for (int i = 6; i >= 0; i--) {
+			java.time.LocalDate date = today.minusDays(i);
+			java.util.Map<String, Object> row = new java.util.LinkedHashMap<>();
+			row.put("date", date);
+			row.put("label", date.format(labelFormatter));
+			row.put("revenue", java.math.BigDecimal.ZERO);
+			row.put("revenueMillions", java.math.BigDecimal.ZERO);
+			result.add(row);
+		}
+
+		String sql = "SELECT DATE(b.check_out) AS revenue_date, COALESCE(SUM(b.total_price), 0) AS revenue "
+				+ "FROM bookings b " + "JOIN hotels h ON b.hotel_id = h.id "
+				+ "WHERE h.owner_id = ? " + "  AND b.status IN ('COMPLETED', 'CHECKED_IN') "
+				+ "  AND b.check_out >= DATE_SUB(CURDATE(), INTERVAL 6 DAY) "
+				+ "  AND b.check_out <= CURDATE() " + "GROUP BY DATE(b.check_out)";
+
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, ownerId);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					java.time.LocalDate date = rs.getDate("revenue_date").toLocalDate();
+					for (java.util.Map<String, Object> row : result) {
+						if (date.equals(row.get("date"))) {
+							row.put("revenue", rs.getBigDecimal("revenue"));
+							row.put("revenueMillions",
+									rs.getBigDecimal("revenue").divide(new java.math.BigDecimal("1000000"),
+											3, java.math.RoundingMode.HALF_UP));
+							break;
+						}
+					}
+				}
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "revenueLast7DaysByOwner() ownerId=" + ownerId, e);
+		}
+		return result;
+	}
+
+	/**
 	 * Tổng số booking của tất cả khách sạn thuộc owner.
 	 */
 	public int countTotalByOwner(int ownerId) {
@@ -979,6 +1250,9 @@ public class BookingDAO {
 		Booking b = new Booking();
 		b.setId(rs.getInt("id"));
 		b.setCustomerId(rs.getInt("customer_id"));
+		b.setGuestName(rs.getString("guest_name"));
+		b.setGuestEmail(rs.getString("guest_email"));
+		b.setGuestPhone(rs.getString("guest_phone"));
 		b.setHotelId(rs.getInt("hotel_id"));
 		b.setRoomTypeId(rs.getInt("room_type_id"));
 		b.setCheckIn(rs.getDate("check_in").toLocalDate());
@@ -1063,6 +1337,17 @@ public class BookingDAO {
 		}
 
 		return b;
+	}
+
+	private void setCustomerAndGuest(PreparedStatement ps, Booking booking) throws SQLException {
+		if (booking.getCustomerId() > 0) {
+			ps.setInt(1, booking.getCustomerId());
+		} else {
+			ps.setNull(1, java.sql.Types.INTEGER);
+		}
+		ps.setString(2, booking.getGuestName());
+		ps.setString(3, booking.getGuestEmail());
+		ps.setString(4, booking.getGuestPhone());
 	}
 
 	// ==========================================================
@@ -1160,9 +1445,9 @@ public class BookingDAO {
 
 	public java.util.List<java.util.Map<String, Object>> upcomingCheckInsByOwner(int ownerId, int daysAhead) {
 		java.util.List<java.util.Map<String, Object>> list = new java.util.ArrayList<>();
-		String sql = "SELECT b.id, u.full_name AS customer_name, h.name AS hotel_name, "
+		String sql = "SELECT b.id, COALESCE(u.full_name,b.guest_name) AS customer_name, h.name AS hotel_name, "
 				+ "       rt.name AS room_type_name, b.check_in, b.check_out " + "FROM bookings b "
-				+ "JOIN hotels h ON b.hotel_id = h.id " + "JOIN users u ON b.customer_id = u.id "
+				+ "JOIN hotels h ON b.hotel_id = h.id " + "LEFT JOIN users u ON b.customer_id = u.id "
 				+ "JOIN room_types rt ON b.room_type_id = rt.id " + "WHERE h.owner_id = ? "
 				+ "  AND b.status = 'CONFIRMED' " + "  AND b.check_in >= CURDATE() "
 				+ "  AND b.check_in <= DATE_ADD(CURDATE(), INTERVAL ? DAY) " + "ORDER BY b.check_in ASC LIMIT 20";

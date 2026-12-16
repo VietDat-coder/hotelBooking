@@ -262,11 +262,10 @@ public class PaymentDAO {
 	}
 
 	/**
-	 * Cập nhật phương thức thanh toán và số tiền (dùng khi user chuyển từ phương
-	 * thức khác sang VNPay hoặc cập nhật số tiền đặt cọc).
+	 * Cập nhật phương thức thanh toán và số tiền cho giao dịch chưa hoàn tất.
 	 */
 	public boolean updateMethodAndAmount(int bookingId, Payment.Method method, BigDecimal amount) {
-		String sql = "UPDATE payments SET method=?, amount=? WHERE booking_id=? AND status='PENDING'";
+		String sql = "UPDATE payments SET method=?, amount=? WHERE booking_id=? AND status IN ('PENDING','FAILED')";
 		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
 			ps.setString(1, method.name());
 			ps.setBigDecimal(2, amount);

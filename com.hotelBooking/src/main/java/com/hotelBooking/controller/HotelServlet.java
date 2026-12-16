@@ -61,7 +61,11 @@ public class HotelServlet extends HttpServlet {
 	}
 
 	static boolean isAllowedThreshold(int value) {
-		return value == 0 || value == 3 || value == 4 || value == 5;
+		return value >= 0 && value <= 5;
+	}
+
+	static boolean isAllowedRatingThreshold(int value) {
+		return value == 0 || value == 2 || value == 3 || value == 4 || value == 5;
 	}
 
 	static boolean isAllowedSortOption(String value) {
@@ -154,7 +158,7 @@ public class HotelServlet extends HttpServlet {
 			validFilters = false;
 			errorMessage = "Một hoặc nhiều lựa chọn bộ lọc không hợp lệ.";
 		}
-		if (validFilters && (areaId < 0 || hotelTypeId < 0 || !isAllowedThreshold(minRating)
+		if (validFilters && (areaId < 0 || hotelTypeId < 0 || !isAllowedRatingThreshold(minRating)
 				|| !isAllowedThreshold(minStars))) {
 			validFilters = false;
 			errorMessage = "Một hoặc nhiều lựa chọn bộ lọc không hợp lệ.";

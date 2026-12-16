@@ -1,487 +1,403 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
-	<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-		<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-			<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
-				<!DOCTYPE html>
-				<html lang="vi">
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<%@ include file="/views/common/head.jsp" %>
+	<title>Quản lý đặt phòng – Owner Portal</title>
+	<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/booking-list.css?v=2">
+</head>
+<body>
+	<%@ include file="/views/common/navbar-owner.jsp" %>
 
-				<head>
-					<%@ include file="/views/common/head.jsp" %>
-						<title>Quản lý đặt phòng – Owner Portal</title>
-						<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/booking-list.css">
-				</head>
+	<main class="booking-page">
+		<header class="booking-page__header">
+			<div>
+				<p class="booking-eyebrow"><span aria-hidden="true"></span> VẬN HÀNH · ĐẶT PHÒNG</p>
+				<h1>Quản lý đặt phòng</h1>
+				<p class="booking-page__intro">Theo dõi khách lưu trú, lịch nhận phòng và trạng thái thanh toán.</p>
+			</div>
+			<a class="booking-primary-btn" href="${pageContext.request.contextPath}/owner/booking/new">
+				<i class="fa-solid fa-plus" aria-hidden="true"></i>
+				Tạo đơn đặt phòng
+			</a>
+		</header>
 
-				<body>
-					<%@ include file="/views/common/navbar-owner.jsp" %>
+		<c:if test="${not empty param.msg}">
+			<div class="booking-alert booking-alert--success" role="status">
+				<i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+				<c:out value="${param.msg}" />
+			</div>
+		</c:if>
+		<c:if test="${not empty param.error}">
+			<div class="booking-alert booking-alert--error" role="alert">
+				<i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
+				<c:out value="${param.error}" />
+			</div>
+		</c:if>
 
-						<div class="container">
+		<section class="booking-overview" aria-label="Tổng quan đơn đặt phòng">
+			<div class="booking-metric">
+				<span class="booking-metric__icon booking-metric__icon--blue">
+					<i class="fa-solid fa-calendar-days" aria-hidden="true"></i>
+				</span>
+				<div>
+					<p>Đơn theo bộ lọc</p>
+					<strong><fmt:formatNumber value="${total}" groupingUsed="true" /></strong>
+				</div>
+			</div>
+			<div class="booking-metric">
+				<span class="booking-metric__icon booking-metric__icon--amber">
+					<i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+				</span>
+				<div>
+					<p>Chờ duyệt</p>
+					<strong><fmt:formatNumber value="${pendingCount}" groupingUsed="true" /></strong>
+				</div>
+				<span class="booking-metric__note">Tất cả khách sạn</span>
+			</div>
+			<div class="booking-overview__aside">
+				<i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+				Đơn có tài khoản được liên kết với hồ sơ khách hàng
+			</div>
+		</section>
 
-							<div class="page-header">
-								<h2>
-									<i class="fa-solid fa-calendar-check" style="color: #003580;"></i>
-									Quản lý đặt phòng
-								</h2>
-							</div>
+		<section class="booking-filters" aria-label="Lọc đơn đặt phòng">
+			<div class="booking-filters__top">
+				<div>
+					<h2>Lọc danh sách</h2>
+					<p>Chọn khách sạn hoặc trạng thái cần theo dõi.</p>
+				</div>
+				<c:if test="${selectedHotelId > 0 or not empty statusFilter}">
+					<a class="booking-clear-filter"
+						href="${pageContext.request.contextPath}/owner/bookings">
+						<i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Xóa bộ lọc
+					</a>
+				</c:if>
+			</div>
 
-							<c:if test="${not empty param.msg}">
-								<div class="alert alert-success" style="border-radius: 10px; margin-bottom: 16px;">
-									<i class="fa-solid fa-check-circle"></i> ${param.msg}
-								</div>
-							</c:if>
-							<c:if test="${not empty param.error}">
-								<div class="alert alert-danger" style="border-radius: 10px; margin-bottom: 16px;">
-									<i class="fa-solid fa-exclamation-circle"></i> ${param.error}
-								</div>
-							</c:if>
+			<div class="booking-filter-controls">
+				<form class="booking-hotel-filter" method="get"
+					action="${pageContext.request.contextPath}/owner/bookings">
+					<label for="bookingHotelFilter">Khách sạn</label>
+					<select id="bookingHotelFilter" name="hotelId" onchange="this.form.submit()">
+						<option value="">Tất cả khách sạn</option>
+						<c:forEach var="h" items="${hotels}">
+							<option value="${h.id}" ${h.id == selectedHotelId ? 'selected' : ''}>
+								<c:out value="${h.name}" />
+							</option>
+						</c:forEach>
+					</select>
+					<c:if test="${not empty statusFilter}">
+						<input type="hidden" name="status" value="${statusFilter}">
+					</c:if>
+				</form>
 
-							<%-- ═══ FORM ĐẶT PHÒNG NHANH (dành cho Owner) ═══ --%>
-								<div class="owner-book-section" id="ownerBookSection"
-									style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1.5rem;">
-									<div style="font-weight:700;color:#166534;margin-bottom:.75rem;font-size:.95rem;">
-										<i class="fa-solid fa-calendar-plus" style="color:#16a34a;"></i> Đặt phòng mới
-										(cho khách)
-									</div>
-									<form method="get" action="${pageContext.request.contextPath}/owner/room-status"
-										class="owner-book-form" id="ownerBookForm"
-										style="display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end;">
-										<div style="display:flex;flex-direction:column;gap:.25rem;">
-											<label style="font-size:.78rem;font-weight:600;color:#374151;">Khách
-												sạn</label>
-											<select name="hotelId" class="hotel-select" id="bookHotelId"
-												style="min-width:180px;">
-												<c:forEach var="h" items="${hotels}">
-													<option value="${h.id}" ${h.id==selectedHotelId ? 'selected' : '' }>
-														${h.name}</option>
-												</c:forEach>
-											</select>
-										</div>
-										<div style="display:flex;flex-direction:column;gap:.25rem;">
-											<label style="font-size:.78rem;font-weight:600;color:#374151;">Nhận
-												phòng</label>
-											<input type="date" name="checkIn" id="bookCheckIn" value="${param.checkIn}"
-												style="border:1.5px solid #d1d5db;border-radius:8px;padding:.5rem .75rem;font-size:.85rem;background:#f9fafb;">
-										</div>
-										<div style="display:flex;flex-direction:column;gap:.25rem;">
-											<label style="font-size:.78rem;font-weight:600;color:#374151;">Trả
-												phòng</label>
-											<input type="date" name="checkOut" id="bookCheckOut"
-												value="${param.checkOut}"
-												style="border:1.5px solid #d1d5db;border-radius:8px;padding:.5rem .75rem;font-size:.85rem;background:#f9fafb;">
-										</div>
-										<div style="display:flex;flex-direction:column;gap:.25rem;">
-											<label style="font-size:.78rem;font-weight:600;color:#374151;">Số
-												phòng</label>
-											<input type="number" name="numRooms" id="bookNumRooms" value="1" min="1"
-												style="border:1.5px solid #d1d5db;border-radius:8px;padding:.5rem .75rem;font-size:.85rem;background:#f9fafb;width:80px;">
-										</div>
-										<button type="submit"
-											style="background:#16a34a;color:#fff;border:none;border-radius:8px;padding:.55rem 1.1rem;font-weight:700;font-size:.85rem;cursor:pointer;display:flex;align-items:center;gap:.4rem;">
-											<i class="fa-solid fa-search"></i> Xem phòng trống
-										</button>
-									</form>
-									<div style="font-size:.75rem;color:#6b7280;margin-top:.5rem;">
-										<i class="fa-solid fa-info-circle"></i> Chọn ngày rồi nhấn để xem phòng trống và
-										đặt phòng cho khách
-									</div>
-								</div>
+				<nav class="booking-status-nav" aria-label="Lọc theo trạng thái">
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}"
+						class="booking-status-link ${empty statusFilter ? 'is-active' : ''}"
+						${empty statusFilter ? 'aria-current="page"' : ''}>Tất cả</a>
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=PENDING"
+						class="booking-status-link ${statusFilter == 'PENDING' ? 'is-active' : ''}"
+						${statusFilter == 'PENDING' ? 'aria-current="page"' : ''}>Chờ duyệt</a>
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=CONFIRMED"
+						class="booking-status-link ${statusFilter == 'CONFIRMED' ? 'is-active' : ''}"
+						${statusFilter == 'CONFIRMED' ? 'aria-current="page"' : ''}>Đã xác nhận</a>
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=CHECKED_IN"
+						class="booking-status-link ${statusFilter == 'CHECKED_IN' ? 'is-active' : ''}"
+						${statusFilter == 'CHECKED_IN' ? 'aria-current="page"' : ''}>Đang lưu trú</a>
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=COMPLETED"
+						class="booking-status-link ${statusFilter == 'COMPLETED' ? 'is-active' : ''}"
+						${statusFilter == 'COMPLETED' ? 'aria-current="page"' : ''}>Hoàn thành</a>
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=CANCELLED"
+						class="booking-status-link ${statusFilter == 'CANCELLED' ? 'is-active' : ''}"
+						${statusFilter == 'CANCELLED' ? 'aria-current="page"' : ''}>Đã hủy</a>
+					<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=REJECTED"
+						class="booking-status-link ${statusFilter == 'REJECTED' ? 'is-active' : ''}"
+						${statusFilter == 'REJECTED' ? 'aria-current="page"' : ''}>Từ chối</a>
+				</nav>
+			</div>
+		</section>
 
-								<%-- Filter bar --%>
-									<div class="filter-bar">
-										<form method="get" action="" style="margin: 0;">
-											<select name="hotelId" class="hotel-select" onchange="this.form.submit()">
-												<option value="">-- Tất cả khách sạn --</option>
-												<c:forEach var="h" items="${hotels}">
-													<option value="${h.id}" ${h.id==selectedHotelId ? 'selected' : '' }>
-														${h.name}</option>
-												</c:forEach>
-											</select>
-										</form>
+		<section class="booking-results" aria-labelledby="bookingResultsTitle">
+			<div class="booking-results__header">
+				<div>
+					<h2 id="bookingResultsTitle">Danh sách đơn</h2>
+					<p>
+						<c:choose>
+							<c:when test="${total > 0}">
+								Đang hiển thị ${((currentPage - 1) * pageSize) + 1}
+								– ${(currentPage - 1) * pageSize + fn:length(bookings)}
+								trong ${total} đơn
+							</c:when>
+							<c:otherwise>Không có đơn đặt phòng phù hợp</c:otherwise>
+						</c:choose>
+					</p>
+				</div>
+			</div>
 
-										<div class="filter-tabs">
-											<a href="?hotelId=${selectedHotelId}"
-												class="tab ${empty statusFilter ? 'active' : ''}">Tất cả</a> <a
-												href="?hotelId=${selectedHotelId}&status=PENDING"
-												class="tab ${statusFilter=='PENDING'    ? 'active' : ''}">Chờ
-												duyệt</a> <a href="?hotelId=${selectedHotelId}&status=CONFIRMED"
-												class="tab ${statusFilter=='CONFIRMED'  ? 'active' : ''}"> Xác
-												nhận</a> <a href="?hotelId=${selectedHotelId}&status=CHECKED_IN"
-												class="tab ${statusFilter=='CHECKED_IN' ? 'active' : ''}">Check-in</a>
-											<a href="?hotelId=${selectedHotelId}&status=COMPLETED"
-												class="tab ${statusFilter=='COMPLETED'  ? 'active' : ''}"> Hoàn
-												thành</a> <a href="?hotelId=${selectedHotelId}&status=CANCELLED"
-												class="tab ${statusFilter=='CANCELLED'  ? 'active' : ''}"> Đã
-												hủy</a>
-										</div>
-									</div>
-
-									<%-- Banner cảnh báo khi tab PENDING mà không có booking --%>
-										<c:if test="${statusFilter == 'PENDING' and empty bookings}">
-
-											<div
-												style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: 12px; padding: 20px 24px; margin-bottom: 20px; display: flex; gap: 16px; align-items: flex-start;">
-
-												<i class="fa-solid fa-triangle-exclamation"
-													style="color: #d97706; font-size: 1.4rem; margin-top: 2px;"></i>
-
-												<div>
-													<div style="font-weight: 700; color: #92400e; margin-bottom: 6px;">
-
-														Không có đơn nào chờ duyệt</div>
-
-												</div>
+			<c:choose>
+				<c:when test="${empty bookings}">
+					<div class="booking-empty-state">
+						<span><i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i></span>
+						<h3>Chưa tìm thấy đơn đặt phòng</h3>
+						<p>Thử đổi trạng thái hoặc khách sạn để xem các đơn khác.</p>
+						<c:if test="${selectedHotelId > 0 or not empty statusFilter}">
+							<a href="${pageContext.request.contextPath}/owner/bookings">Xóa bộ lọc</a>
+						</c:if>
+					</div>
+				</c:when>
+				<c:otherwise>
+					<div class="booking-table-scroll">
+						<table class="booking-table">
+							<caption class="visually-hidden">Các đơn đặt phòng của khách sạn</caption>
+							<thead>
+								<tr>
+									<th scope="col">Đơn đặt / khách</th>
+									<th scope="col">Khách sạn / phòng</th>
+									<th scope="col">Thời gian lưu trú</th>
+									<th scope="col">Tổng tiền / thanh toán</th>
+									<th scope="col">Trạng thái</th>
+									<th scope="col">Thao tác</th>
+								</tr>
+							</thead>
+							<tbody>
+								<c:forEach var="b" items="${bookings}">
+									<c:set var="isOwnerBooked"
+										value="${not empty b.specialRequest and fn:indexOf(b.specialRequest, '[Đặt bởi Owner') == 0}" />
+									<c:set var="guestDisplayName"
+										value="${not empty b.guestName ? b.guestName : b.customerName}" />
+									<c:set var="guestDisplayPhone"
+										value="${not empty b.guestPhone ? b.guestPhone : b.customerPhone}" />
+									<c:if test="${isOwnerBooked and fn:contains(b.specialRequest, 'Khách: ')}">
+										<c:set var="ownerGuestName"
+											value="${fn:substringAfter(b.specialRequest, 'Khách: ')}" />
+										<c:set var="guestDisplayName"
+											value="${fn:contains(ownerGuestName, ' | ') ? fn:substringBefore(ownerGuestName, ' | ') : fn:substringBefore(ownerGuestName, ']')}" />
+									</c:if>
+									<c:if test="${isOwnerBooked and fn:contains(b.specialRequest, 'SĐT: ')}">
+										<c:set var="ownerGuestPhone"
+											value="${fn:substringAfter(b.specialRequest, 'SĐT: ')}" />
+										<c:set var="guestDisplayPhone"
+											value="${fn:contains(ownerGuestPhone, ' | ') ? fn:substringBefore(ownerGuestPhone, ' | ') : fn:substringBefore(ownerGuestPhone, ']')}" />
+									</c:if>
+									<tr>
+										<td data-label="Đơn đặt / khách">
+											<div class="booking-guest">
+												<a class="booking-id"
+													href="${pageContext.request.contextPath}/owner/bookings/detail?id=${b.id}">
+													#${b.id}
+												</a>
+												<strong>
+													<c:out value="${empty guestDisplayName ? 'Khách lưu trú' : guestDisplayName}" />
+													<c:if test="${isOwnerBooked}">
+														<span class="booking-owner-tag">Owner đặt</span>
+													</c:if>
+												</strong>
+												<c:if test="${not empty guestDisplayPhone}">
+													<span class="booking-muted">
+														<i class="fa-solid fa-phone" aria-hidden="true"></i>
+														<c:out value="${guestDisplayPhone}" />
+													</span>
+												</c:if>
 											</div>
+										</td>
+										<td data-label="Khách sạn / phòng">
+											<div class="booking-hotel">
+												<strong><c:out value="${b.hotelName}" /></strong>
+												<span><c:out value="${b.roomTypeName}" /></span>
+												<small>${b.numRooms} phòng <span aria-hidden="true">·</span> ${b.numGuests} khách</small>
+											</div>
+										</td>
+										<td data-label="Thời gian lưu trú">
+											<div class="booking-dates">
+												<span><i class="fa-regular fa-calendar-check" aria-hidden="true"></i>
+													<c:out value="${b.checkIn}" /></span>
+												<span><i class="fa-regular fa-calendar" aria-hidden="true"></i>
+													<c:out value="${b.checkOut}" /></span>
+												<small>${b.nights} đêm</small>
+											</div>
+										</td>
+										<td data-label="Tổng tiền / thanh toán">
+											<div class="booking-payment">
+												<strong>
+													<fmt:formatNumber value="${b.totalPrice}" type="number" groupingUsed="true" /> ₫
+												</strong>
+												<c:choose>
+													<c:when test="${not empty b.payment and b.payment.statusStr == 'PAID'}">
+														<c:choose>
+															<c:when test="${b.totalPrice > b.payment.amount}">
+																<span class="booking-pay-badge booking-pay-badge--partial">
+																	<i class="fa-solid fa-coins" aria-hidden="true"></i> Đã cọc
+																</span>
+															</c:when>
+															<c:otherwise>
+																<span class="booking-pay-badge booking-pay-badge--paid">
+																	<i class="fa-solid fa-circle-check" aria-hidden="true"></i> Đã thanh toán
+																</span>
+															</c:otherwise>
+														</c:choose>
+													</c:when>
+													<c:when test="${not empty b.payment}">
+														<span class="booking-pay-badge booking-pay-badge--pending">
+															<i class="fa-solid fa-clock" aria-hidden="true"></i> Chờ thanh toán
+														</span>
+													</c:when>
+													<c:otherwise>
+														<span class="booking-pay-badge booking-pay-badge--none">
+															<i class="fa-solid fa-minus" aria-hidden="true"></i> Chưa có
+														</span>
+													</c:otherwise>
+												</c:choose>
+											</div>
+										</td>
+										<td data-label="Trạng thái">
+											<span class="booking-status booking-status--${b.statusStr}">
+												<c:choose>
+													<c:when test="${b.statusStr == 'PENDING'}"><i class="fa-solid fa-clock" aria-hidden="true"></i> Chờ duyệt</c:when>
+													<c:when test="${b.statusStr == 'CONFIRMED'}"><i class="fa-solid fa-check" aria-hidden="true"></i> Đã xác nhận</c:when>
+													<c:when test="${b.statusStr == 'CHECKED_IN'}"><i class="fa-solid fa-door-open" aria-hidden="true"></i> Đang lưu trú</c:when>
+													<c:when test="${b.statusStr == 'COMPLETED'}"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i> Hoàn thành</c:when>
+													<c:when test="${b.statusStr == 'CANCELLED'}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Đã hủy</c:when>
+													<c:when test="${b.statusStr == 'REJECTED'}"><i class="fa-solid fa-ban" aria-hidden="true"></i> Từ chối</c:when>
+													<c:otherwise><c:out value="${b.statusStr}" /></c:otherwise>
+												</c:choose>
+											</span>
+										</td>
+										<td data-label="Thao tác">
+											<div class="booking-actions">
+												<a class="booking-icon-btn"
+													href="${pageContext.request.contextPath}/owner/bookings/detail?id=${b.id}"
+													aria-label="Xem chi tiết đơn #${b.id}" title="Xem chi tiết">
+													<i class="fa-solid fa-eye" aria-hidden="true"></i>
+												</a>
 
-										</c:if>
+												<c:if test="${(b.statusStr == 'PENDING' or b.statusStr == 'CONFIRMED') and (empty b.payment or b.payment.statusStr == 'PENDING' or b.payment.statusStr == 'FAILED')}">
+													<a class="booking-action-btn booking-action-btn--edit"
+														href="${pageContext.request.contextPath}/owner/bookings/edit?id=${b.id}">
+														<i class="fa-solid fa-pen" aria-hidden="true"></i> Sửa
+													</a>
+													<form method="post" action="${pageContext.request.contextPath}/owner/bookings/cancel">
+														<input type="hidden" name="bookingId" value="${b.id}">
+														<input type="hidden" name="reason" value="Chủ khách sạn hủy đơn">
+														<button type="submit" class="booking-action-btn booking-action-btn--danger"
+															onclick="return confirm('Hủy đơn đặt phòng #${b.id}? Đơn sẽ được giữ trong lịch sử khách hàng.')">
+															<i class="fa-solid fa-ban" aria-hidden="true"></i> Hủy
+														</button>
+													</form>
+												</c:if>
 
-										<c:choose>
-											<c:when test="${empty bookings and statusFilter != 'PENDING'}">
-												<div class="empty-state">
-													<i class="fa-solid fa-calendar-xmark"></i> Không có đơn đặt phòng
-													nào phù hợp.
-												</div>
-											</c:when>
-											<c:otherwise>
-												<div style="overflow-x: auto;">
-													<table class="data-table">
-														<thead>
-															<tr>
-																<th>#</th>
-																<th>Khách sạn</th>
-																<th>Khách hàng</th>
-																<th>Loại phòng</th>
-																<th>Check-in</th>
-																<th>Check-out</th>
-																<th>Tổng tiền</th>
-																<th>Đặt phòng</th>
-																<th>Thanh toán</th>
-																<th>Thao tác</th>
-															</tr>
-														</thead>
-														<tbody>
-															<c:forEach var="b" items="${bookings}">
-																<tr>
-																	<td style="font-weight: 700; color: #003580;">
-																		#${b.id}</td>
-																	<td style="max-width: 130px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"
-																		title="${b.hotelName}">
-																		<c:out value="${b.hotelName}" />
-																	</td>
-																	<td>
-																		<c:set var="isOwnerBooked"
-																			value="${not empty b.specialRequest and fn:indexOf(b.specialRequest, '[Đặt bởi Owner') == 0}" />
-																		<c:choose>
-																			<c:when test="${isOwnerBooked}">
-																				<c:set var="sr"
-																					value="${b.specialRequest}" />
-																				<c:set var="guestLabel">
-																					<c:choose>
-																						<c:when
-																							test="${fn:contains(sr, 'Khách: ')}">
-																							<c:set var="afterKhach"
-																								value="${fn:substringAfter(sr, 'Khách: ')}" />
-																							<c:choose>
-																								<c:when
-																									test="${fn:contains(afterKhach, ' | ')}">
-																									<c:out
-																										value="${fn:substringBefore(afterKhach, ' | ')}" />
-																								</c:when>
-																								<c:otherwise>
-																									<c:out
-																										value="${fn:substringBefore(afterKhach, ']')}" />
-																								</c:otherwise>
-																							</c:choose>
-																						</c:when>
-																						<c:otherwise>
-																							<c:out
-																								value="${b.customerName}" />
-																						</c:otherwise>
-																					</c:choose>
-																				</c:set>
-																				<c:set var="guestPhoneNum">
-																					<c:if
-																						test="${fn:contains(sr, 'SĐT: ')}">
-																						<c:set var="afterSdt"
-																							value="${fn:substringAfter(sr, 'SĐT: ')}" />
-																						<c:choose>
-																							<c:when
-																								test="${fn:contains(afterSdt, ' | ')}">
-																								<c:out
-																									value="${fn:substringBefore(afterSdt, ' | ')}" />
-																							</c:when>
-																							<c:otherwise>
-																								<c:out
-																									value="${fn:substringBefore(afterSdt, ']')}" />
-																							</c:otherwise>
-																						</c:choose>
-																					</c:if>
-																				</c:set>
-																				<div
-																					style="font-weight: 600; color: #1f2937;">
-																					<c:out value="${guestLabel}" />
-																					<span
-																						style="font-size:10px;background:#fef3c7;color:#92400e;padding:1px 4px;border-radius:4px;">Owner
-																						đặt</span>
-																				</div>
-																				<c:if
-																					test="${not empty guestPhoneNum and guestPhoneNum != ''}">
-																					<div
-																						style="font-size: .78rem; color: #6b7280;">
-																						<i class="fa-solid fa-phone"
-																							style="font-size: .7rem;"></i>
-																						${guestPhoneNum}
-																					</div>
-																				</c:if>
-																			</c:when>
-																			<c:otherwise>
-																				<div
-																					style="font-weight: 600; color: #1f2937;">
-																					<c:out value="${b.customerName}" />
-																				</div>
-																				<c:if
-																					test="${not empty b.customerPhone}">
-																					<div
-																						style="font-size: .78rem; color: #6b7280;">
-																						<i class="fa-solid fa-phone"
-																							style="font-size: .7rem;"></i>
-																						${b.customerPhone}
-																					</div>
-																				</c:if>
-																			</c:otherwise>
-																		</c:choose>
-																	</td>
-																	<td>
-																		<c:out value="${b.roomTypeName}" />
-																		<div style="font-size: .78rem; color: #6b7280;">
-																			${b.numRooms} phòng · ${b.numGuests} khách
-																		</div>
-																	</td>
-																	<td style="white-space: nowrap;">${b.checkIn}</td>
-																	<td style="white-space: nowrap;">${b.checkOut}</td>
-																	<td
-																		style="font-weight: 700; color: #003580; white-space: nowrap;">
-																		<fmt:formatNumber value="${b.totalPrice}"
-																			type="number" groupingUsed="true" /> ₫
-																	</td>
-																	<td><span class="badge badge-${b.statusStr}">
-																			<c:choose>
-																				<c:when
-																					test="${b.statusStr == 'PENDING'}">
-																					<i class="fa-solid fa-clock"></i>
-																					Chờ duyệt
-																				</c:when>
-																				<c:when
-																					test="${b.statusStr == 'CONFIRMED'}">
-																					<i class="fa-solid fa-check"></i>
-																					Xác nhận
-																				</c:when>
-																				<c:when
-																					test="${b.statusStr == 'CHECKED_IN'}">
-																					<i
-																						class="fa-solid fa-door-open"></i>
-																					Check-in
-																				</c:when>
-																				<c:when
-																					test="${b.statusStr == 'COMPLETED'}">
-																					<i
-																						class="fa-solid fa-flag-checkered"></i>
-																					Hoàn thành
-																				</c:when>
-																				<c:when
-																					test="${b.statusStr == 'CANCELLED'}">
-																					<i class="fa-solid fa-xmark"></i> Đã
-																					hủy
-																				</c:when>
-																				<c:when
-																					test="${b.statusStr == 'REJECTED'}">
-																					<i class="fa-solid fa-ban"></i> Từ
-																					chối
-																				</c:when>
-																				<c:otherwise>${b.statusStr}
-																				</c:otherwise>
-																			</c:choose>
-																		</span></td>
-																	<td>
-																		<c:choose>
-																			<c:when
-																				test="${not empty b.payment and b.payment.statusStr == 'PAID'}">
-																				<c:choose>
-																					<c:when
-																						test="${b.totalPrice > b.payment.amount}">
-																						<span class="pay-badge"
-																							style="background:#fef9c3;color:#b45309;"><i
-																								class="fa-solid fa-coins"></i>
-																							Đã cọc</span>
-																					</c:when>
-																					<c:otherwise>
-																						<span
-																							class="pay-badge pay-paid"><i
-																								class="fa-solid fa-circle-check"></i>
-																							Đã TT</span>
-																					</c:otherwise>
-																				</c:choose>
-																			</c:when>
-																			<c:when test="${not empty b.payment}">
-																				<span class="pay-badge pay-pending"><i
-																						class="fa-solid fa-clock"></i>
-																					Chờ TT</span>
-																			</c:when>
-																			<c:otherwise>
-																				<span class="pay-badge pay-none"><i
-																						class="fa-solid fa-minus"></i>
-																					Chưa có</span>
-																			</c:otherwise>
-																		</c:choose>
-																	</td>
-																	<td
-																		style="white-space: nowrap; display: flex; gap: 6px; align-items: center; flex-wrap: wrap;">
-																		<%-- Icon xem chi tiết --%> <a
-																				href="${pageContext.request.contextPath}/owner/bookings/detail?id=${b.id}"
-																				class="btn-eye" title="Xem chi tiết"> <i
-																					class="fa-solid fa-eye"></i>
-																			</a> <%-- Xác nhận / từ chối nếu PENDING
-																				--%>
-																				<c:if
-																					test="${b.statusStr == 'PENDING'}">
-																					<form method="post"
-																						action="${pageContext.request.contextPath}/owner/bookings/confirm"
-																						style="margin: 0;">
-																						<input type="hidden"
-																							name="bookingId"
-																							value="${b.id}">
-																						<input type="hidden"
-																							name="hotelId"
-																							value="${selectedHotelId}">
-																						<button type="submit"
-																							class="btn-sm-action btn-confirm"
-																							onclick="return confirm('Xác nhận đặt phòng #${b.id}?')">
-																							<i
-																								class="fa-solid fa-check"></i>
-																							Duyệt
-																						</button>
-																					</form>
-																					<form method="post"
-																						action="${pageContext.request.contextPath}/owner/bookings/reject"
-																						style="margin: 0;"
-																						onsubmit="var r=prompt('Lý do từ chối:'); if(!r) return false; this.querySelector('[name=reason]').value=r; return true;">
-																						<input type="hidden"
-																							name="bookingId"
-																							value="${b.id}">
-																						<input type="hidden"
-																							name="hotelId"
-																							value="${selectedHotelId}">
-																						<input type="hidden"
-																							name="reason" value="">
-																						<button type="submit"
-																							class="btn-sm-action btn-reject">
-																							<i
-																								class="fa-solid fa-xmark"></i>
-																							Từ chối
-																						</button>
-																					</form>
-																				</c:if>
-																				<%-- Check-in khi đến ngày và đã
-																					CONFIRMED --%>
-																					<c:if
-																						test="${b.statusStr == 'CONFIRMED'}">
-																						<c:choose>
-																							<c:when
-																								test="${empty b.payment or b.payment.statusStr != 'PAID'}">
-																								<a href="${pageContext.request.contextPath}/owner/bookings/detail?id=${b.id}"
-																									class="btn-sm-action"
-																									style="background:#f59e0b;color:#fff;text-decoration:none;"
-																									title="Khách cần đặt cọc trước khi Check-in">
-																									<i
-																										class="fa-solid fa-coins"></i>
-																									Thu cọc / TT
-																								</a>
-																							</c:when>
-																							<c:otherwise>
-																								<form method="post"
-																									action="${pageContext.request.contextPath}/owner/bookings/checkin"
-																									style="margin:0;">
-																									<input type="hidden"
-																										name="bookingId"
-																										value="${b.id}">
-																									<input type="hidden"
-																										name="redirectOwner"
-																										value="true">
-																									<button
-																										type="submit"
-																										class="btn-sm-action"
-																										style="background:#0284c7;color:#fff;"
-																										onclick="return confirm('Xác nhận check-in cho đơn #${b.id}?')">
-																										<i
-																											class="fa-solid fa-door-open"></i>
-																										Check-in
-																									</button>
-																								</form>
-																							</c:otherwise>
-																						</c:choose>
-																					</c:if>
-																					<%-- Check-out khi đang CHECKED_IN
-																						--%>
-																						<c:if
-																							test="${b.statusStr == 'CHECKED_IN'}">
-																							<form method="post"
-																								action="${pageContext.request.contextPath}/owner/bookings/checkout"
-																								style="margin:0;">
-																								<input type="hidden"
-																									name="bookingId"
-																									value="${b.id}">
-																								<input type="hidden"
-																									name="hotelId"
-																									value="${selectedHotelId}">
-																								<button type="submit"
-																									class="btn-sm-action"
-																									style="background:#7c3aed;color:#fff;"
-																									onclick="return confirm('Xác nhận check-out cho đơn #${b.id}? Đơn sẽ chuyển sang Hoàn thành.')">
-																									<i
-																										class="fa-solid fa-right-from-bracket"></i>
-																									Check-out
-																								</button>
-																							</form>
-																						</c:if>
-																						<c:if
-																							test="${not empty b.specialRequest}">
-																							<span
-																								title="${b.specialRequest}"
-																								style="cursor: help; color: #f59e0b;">
-																								<i
-																									class="fa-solid fa-note-sticky"></i>
-																							</span>
-																						</c:if>
-																	</td>
-																</tr>
-															</c:forEach>
-														</tbody>
-													</table>
-												</div>
-											</c:otherwise>
-										</c:choose>
+												<c:if test="${b.statusStr == 'PENDING'}">
+													<form method="post" action="${pageContext.request.contextPath}/owner/bookings/confirm">
+														<input type="hidden" name="bookingId" value="${b.id}">
+														<input type="hidden" name="hotelId" value="${selectedHotelId}">
+														<button type="submit" class="booking-action-btn booking-action-btn--approve"
+															onclick="return confirm('Xác nhận đặt phòng #${b.id}?')">
+															<i class="fa-solid fa-check" aria-hidden="true"></i> Duyệt
+														</button>
+													</form>
+													<form method="post" action="${pageContext.request.contextPath}/owner/bookings/reject"
+														onsubmit="var r=prompt('Lý do từ chối:'); if(!r) return false; this.querySelector('[name=reason]').value=r; return true;">
+														<input type="hidden" name="bookingId" value="${b.id}">
+														<input type="hidden" name="hotelId" value="${selectedHotelId}">
+														<input type="hidden" name="reason" value="">
+														<button type="submit" class="booking-action-btn booking-action-btn--danger">
+															<i class="fa-solid fa-xmark" aria-hidden="true"></i> Từ chối
+														</button>
+													</form>
+												</c:if>
 
-						</div>
-						<%-- /container --%>
+												<c:if test="${b.statusStr == 'CONFIRMED'}">
+													<c:choose>
+														<c:when test="${empty b.payment or b.payment.statusStr != 'PAID'}">
+															<a class="booking-action-btn booking-action-btn--collect"
+																href="${pageContext.request.contextPath}/owner/bookings/detail?id=${b.id}"
+																title="Khách cần đặt cọc trước khi check-in">
+																<i class="fa-solid fa-coins" aria-hidden="true"></i> Thu cọc
+															</a>
+														</c:when>
+														<c:otherwise>
+															<form method="post" action="${pageContext.request.contextPath}/owner/bookings/checkin">
+																<input type="hidden" name="bookingId" value="${b.id}">
+																<input type="hidden" name="redirectOwner" value="true">
+																<button type="submit" class="booking-action-btn booking-action-btn--checkin"
+																	onclick="return confirm('Xác nhận check-in cho đơn #${b.id}?')">
+																	<i class="fa-solid fa-door-open" aria-hidden="true"></i> Check-in
+																</button>
+															</form>
+														</c:otherwise>
+													</c:choose>
+												</c:if>
 
-							<%@ include file="/views/common/footer.jsp" %>
-								<script>
-									// Validate ngày đặt phòng nhanh
-									var today = new Date().toISOString().split('T')[0];
-									var ci = document.getElementById('bookCheckIn');
-									var co = document.getElementById('bookCheckOut');
-									if (ci) {ci.min = today; if (!ci.value) ci.value = today;}
-									if (co) {
-										var tom = new Date(); tom.setDate(tom.getDate() + 1);
-										co.min = today;
-										if (!co.value) co.value = tom.toISOString().split('T')[0];
-									}
-									document.getElementById('ownerBookForm').addEventListener('submit', function (e) {
-										if (ci && co && ci.value && co.value && ci.value >= co.value) {
-											alert('Ngày trả phòng phải sau ngày nhận phòng!');
-											co.focus();
-											e.preventDefault();
-										}
-									});
-								</script>
-				</body>
+												<c:if test="${b.statusStr == 'CHECKED_IN'}">
+													<form method="post" action="${pageContext.request.contextPath}/owner/bookings/checkout">
+														<input type="hidden" name="bookingId" value="${b.id}">
+														<input type="hidden" name="hotelId" value="${selectedHotelId}">
+														<button type="submit" class="booking-action-btn booking-action-btn--checkout"
+															onclick="return confirm('Xác nhận check-out cho đơn #${b.id}? Đơn sẽ chuyển sang Hoàn thành.')">
+															<i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Check-out
+														</button>
+													</form>
+												</c:if>
 
-				</html>
+												<c:if test="${not empty b.specialRequest}">
+													<span class="booking-note" title="<c:out value='${b.specialRequest}'/>"
+														aria-label="Đơn có ghi chú">
+														<i class="fa-solid fa-note-sticky" aria-hidden="true"></i>
+													</span>
+												</c:if>
+											</div>
+										</td>
+									</tr>
+								</c:forEach>
+							</tbody>
+						</table>
+					</div>
+				</c:otherwise>
+			</c:choose>
+		</section>
+
+		<c:if test="${totalPages > 1}">
+			<c:set var="pageWindowStart" value="${currentPage - 2 > 1 ? currentPage - 2 : 1}" />
+			<c:set var="pageWindowEnd" value="${currentPage + 2 < totalPages ? currentPage + 2 : totalPages}" />
+			<nav class="booking-pagination" aria-label="Phân trang danh sách đơn">
+				<p>Trang ${currentPage} / ${totalPages}</p>
+				<div class="booking-pagination__links">
+					<c:choose>
+						<c:when test="${currentPage > 1}">
+							<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=${statusFilter}&amp;page=${currentPage - 1}"
+								aria-label="Trang trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></a>
+						</c:when>
+						<c:otherwise>
+							<span class="is-disabled" aria-disabled="true"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></span>
+						</c:otherwise>
+					</c:choose>
+					<c:forEach begin="${pageWindowStart}" end="${pageWindowEnd}" var="p">
+						<c:choose>
+							<c:when test="${p == currentPage}">
+								<span class="is-current" aria-current="page">${p}</span>
+							</c:when>
+							<c:otherwise>
+								<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=${statusFilter}&amp;page=${p}">${p}</a>
+							</c:otherwise>
+						</c:choose>
+					</c:forEach>
+					<c:choose>
+						<c:when test="${currentPage < totalPages}">
+							<a href="${pageContext.request.contextPath}/owner/bookings?hotelId=${selectedHotelId}&amp;status=${statusFilter}&amp;page=${currentPage + 1}"
+								aria-label="Trang sau"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+						</c:when>
+						<c:otherwise>
+							<span class="is-disabled" aria-disabled="true"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></span>
+						</c:otherwise>
+					</c:choose>
+				</div>
+			</nav>
+		</c:if>
+	</main>
+
+	<%@ include file="/views/common/footer.jsp" %>
+</body>
+</html>

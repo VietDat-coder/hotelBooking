@@ -1,9 +1,9 @@
 package com.hotelBooking.controller;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import java.math.BigDecimal;
@@ -52,8 +52,18 @@ public class HotelServletTest {
 	@Test
 	public void filterOptionsAreRestrictedToSupportedValues() {
 		assertTrue(HotelServlet.isAllowedThreshold(0));
+		assertTrue(HotelServlet.isAllowedThreshold(1));
+		assertTrue(HotelServlet.isAllowedThreshold(2));
 		assertTrue(HotelServlet.isAllowedThreshold(3));
-		assertFalse(HotelServlet.isAllowedThreshold(2));
+		assertTrue(HotelServlet.isAllowedThreshold(4));
+		assertTrue(HotelServlet.isAllowedThreshold(5));
+		assertFalse(HotelServlet.isAllowedThreshold(6));
+		assertTrue(HotelServlet.isAllowedRatingThreshold(0));
+		assertTrue(HotelServlet.isAllowedRatingThreshold(2));
+		assertTrue(HotelServlet.isAllowedRatingThreshold(3));
+		assertTrue(HotelServlet.isAllowedRatingThreshold(4));
+		assertTrue(HotelServlet.isAllowedRatingThreshold(5));
+		assertFalse(HotelServlet.isAllowedRatingThreshold(1));
 		assertTrue(HotelServlet.isAllowedSortOption(""));
 		assertTrue(HotelServlet.isAllowedSortOption("price_asc"));
 		assertFalse(HotelServlet.isAllowedSortOption("unexpected"));

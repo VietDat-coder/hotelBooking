@@ -380,6 +380,12 @@
 																												toán
 																											</span>
 																										</c:when>
+																										<c:when test="${not empty booking.payment and booking.payment.statusStr == 'FAILED'}">
+																											<span class="status-badge pay-badge-failed">
+																												<i class="fa-solid fa-circle-exclamation"></i>
+																												Thanh toán thất bại
+																											</span>
+																										</c:when>
 																										<c:otherwise>
 																											<span
 																												class="status-badge pay-badge-none"><i
@@ -540,7 +546,7 @@
 																	<%-- Hành động thanh toán khi payment đang PENDING
 																		--%>
 																		<c:if test="${(booking.statusStr == 'CONFIRMED' || booking.statusStr == 'CHECKED_IN')
-                              and (empty booking.payment or booking.payment.statusStr == 'PENDING')}">
+                              and (empty booking.payment or booking.payment.statusStr == 'PENDING' or booking.payment.statusStr == 'FAILED')}">
 
 																			<%-- Xác nhận thu cọc (30%) --%>
 																				<form method="post"

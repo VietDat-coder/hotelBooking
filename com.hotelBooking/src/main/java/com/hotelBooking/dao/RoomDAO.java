@@ -20,6 +20,65 @@ import com.hotelBooking.util.DBConnection;
  */
 public class RoomDAO {
 
+	/**
+	 * Đếm phòng vật lý theo trạng thái cho tất cả khách sạn thuộc owner.
+	 */
+	public java.util.Map<String, Integer> countStatusesByOwner(int ownerId) {
+		java.util.Map<String, Integer> result = new java.util.LinkedHashMap<>();
+		result.put("available", 0);
+		result.put("occupied", 0);
+		result.put("maintenance", 0);
+
+		String sql = "SELECT r.status, COUNT(*) AS room_count " + "FROM rooms r "
+				+ "JOIN hotels h ON h.id = r.hotel_id " + "WHERE h.owner_id = ? "
+				+ "GROUP BY r.status";
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, ownerId);
+			try (ResultSet rs = ps.executeQuery()) {
+				while (rs.next()) {
+					String status = rs.getString("status");
+					int count = rs.getInt("room_count");
+					if ("AVAILABLE".equals(status)) {
+						result.put("available", count);
+					} else if ("OCCUPIED".equals(status)) {
+						result.put("occupied", count);
+					} else if ("MAINTENANCE".equals(status)) {
+						result.put("maintenance", count);
+					}
+				}
+			}
+		} catch (SQLException e) {
+			LOGGER.log(Level.SEVERE, "countStatusesByOwner() ownerId=" + ownerId, e);
+		}
+
+		int physicalRoomCount = result.get("available") + result.get("occupied") + result.get("maintenance");
+		if (physicalRoomCount == 0) {
+			String fallbackSql = "SELECT COALESCE(SUM(rt.total_rooms), 0) AS total_rooms, "
+					+ "COALESCE((SELECT SUM(b.num_rooms) FROM bookings b "
+					+ "JOIN hotels bh ON bh.id = b.hotel_id "
+					+ "WHERE bh.owner_id = ? AND b.status IN ('CONFIRMED','CHECKED_IN') "
+					+ "AND b.check_in <= CURDATE() AND b.check_out > CURDATE()), 0) AS booked_rooms "
+					+ "FROM room_types rt JOIN hotels h ON h.id = rt.hotel_id "
+					+ "WHERE h.owner_id = ? AND rt.status = 'ACTIVE'";
+			try (Connection conn = DBConnection.getConnection();
+					PreparedStatement ps = conn.prepareStatement(fallbackSql)) {
+				ps.setInt(1, ownerId);
+				ps.setInt(2, ownerId);
+				try (ResultSet rs = ps.executeQuery()) {
+					if (rs.next()) {
+						int total = rs.getInt("total_rooms");
+						int booked = rs.getInt("booked_rooms");
+						result.put("available", Math.max(0, total - booked));
+						result.put("occupied", Math.max(0, booked));
+					}
+				}
+			} catch (SQLException e) {
+				LOGGER.log(Level.SEVERE, "countStatusesByOwner() fallback ownerId=" + ownerId, e);
+			}
+		}
+		return result;
+	}
+
 	private static final Logger LOGGER = Logger.getLogger(RoomDAO.class.getName());
 
 	// ==========================================================
@@ -88,7 +147,7 @@ public class RoomDAO {
 			java.time.LocalDate checkIn, java.time.LocalDate checkOut) {
 		List<java.util.Map<String, Object>> list = new ArrayList<>();
 		String sql = "SELECT id, room_number, floor " + "FROM rooms "
-				+ "WHERE room_type_id = ? AND status = 'AVAILABLE' " + "  AND id NOT IN ("
+				+ "WHERE room_type_id = ? AND status <> 'MAINTENANCE' " + "  AND id NOT IN ("
 				+ "      SELECT DISTINCT b.room_id FROM bookings b "
 				+ "      WHERE room_type_id = ? AND status IN ('PENDING', 'CONFIRMED', 'CHECKED_IN') "
 				+ "        AND b.room_id IS NOT NULL " + "        AND b.check_in < ? AND b.check_out > ?"
@@ -117,6 +176,23 @@ public class RoomDAO {
 			LOGGER.log(Level.SEVERE, "findAvailableByRoomTypeAndDates() roomTypeId=" + roomTypeId, e);
 		}
 		return list;
+	}
+
+	public int countPhysicalRoomsByRoomType(int roomTypeId) {
+		String sql = "SELECT COUNT(*) FROM rooms WHERE room_type_id=?";
+		try (Connection conn = DBConnection.getConnection(); PreparedStatement ps = conn.prepareStatement(sql)) {
+			ps.setInt(1, roomTypeId);
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() ? rs.getInt(1) : 0;
+			}
+		} catch (SQLException e) {
+			if (e.getErrorCode() == 1146 || "42S02".equals(e.getSQLState())) {
+				LOGGER.info("Physical rooms table is not installed; using room-type inventory.");
+				return 0;
+			}
+			LOGGER.log(Level.SEVERE, "countPhysicalRoomsByRoomType() roomTypeId=" + roomTypeId, e);
+			return -1;
+		}
 	}
 
 	/**

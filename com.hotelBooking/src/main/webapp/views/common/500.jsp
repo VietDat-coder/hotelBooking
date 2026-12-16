@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" isErrorPage="true" %>
-	<!DOCTYPE html>
-	<html lang="vi">
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<!DOCTYPE html>
+<html lang="vi">
 
 	<head>
 		<meta charset="UTF-8">
@@ -10,9 +11,20 @@
 	</head>
 
 	<body class="err-page" id="page500">
+		<c:choose>
+			<c:when test="${not empty sessionScope.loggedUser and sessionScope.loggedUser.hotelOwner}">
+				<c:set var="errorHomeUrl" value="${pageContext.request.contextPath}/owner/dashboard" />
+			</c:when>
+			<c:when test="${not empty sessionScope.loggedUser and sessionScope.loggedUser.admin}">
+				<c:set var="errorHomeUrl" value="${pageContext.request.contextPath}/admin/dashboard" />
+			</c:when>
+			<c:otherwise>
+				<c:set var="errorHomeUrl" value="${pageContext.request.contextPath}/hotels" />
+			</c:otherwise>
+		</c:choose>
 
 		<nav class="err-nav">
-			<a href="${pageContext.request.contextPath}/hotels" class="err-nav__brand" id="errBrand">
+			<a href="${errorHomeUrl}" class="err-nav__brand" id="errBrand">
 				<i class="fa-solid fa-hotel"></i>
 				<span>HotelBook</span>
 			</a>
@@ -45,7 +57,7 @@
 								<a href="javascript:history.back()" class="err-btn err-btn--outline" id="btnBack">
 									<i class="fa-solid fa-rotate-left"></i> Thử lại
 								</a>
-								<a href="${pageContext.request.contextPath}/hotels" class="err-btn err-btn--primary"
+								<a href="${errorHomeUrl}" class="err-btn err-btn--primary"
 									id="btnHome">
 									<i class="fa-solid fa-house"></i> Về trang chủ
 								</a>
