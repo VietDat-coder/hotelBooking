@@ -24,7 +24,7 @@ public class BookingDAO {
 	private static final Logger LOGGER = Logger.getLogger(BookingDAO.class.getName());
 
 	private static final String SELECT_FULL = "SELECT b.id, b.customer_id, b.guest_name, b.guest_email, b.guest_phone, "
-			+ "       b.hotel_id, b.room_type_id, "
+			+ "       b.hotel_id, b.room_type_id, b.room_id, "
 			+ "       b.check_in, b.check_out, b.num_guests, b.num_rooms, "
 			+ "       b.total_price, b.status, b.cancel_reason, b.special_request, "
 			+ "       b.created_at, b.updated_at, "
@@ -1255,6 +1255,7 @@ public class BookingDAO {
 		b.setGuestPhone(rs.getString("guest_phone"));
 		b.setHotelId(rs.getInt("hotel_id"));
 		b.setRoomTypeId(rs.getInt("room_type_id"));
+		b.setRoomId(rs.getInt("room_id"));
 		b.setCheckIn(rs.getDate("check_in").toLocalDate());
 		b.setCheckOut(rs.getDate("check_out").toLocalDate());
 		b.setNumGuests(rs.getInt("num_guests"));

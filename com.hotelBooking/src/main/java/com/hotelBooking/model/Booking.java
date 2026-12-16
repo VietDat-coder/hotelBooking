@@ -20,6 +20,7 @@ public class Booking {
 	private String guestPhone;
 	private int hotelId; // FK → hotels.id
 	private int roomTypeId; // FK → room_types.id
+	private int roomId; // 0 when no physical room has been assigned
 	private LocalDate checkIn;
 	private LocalDate checkOut;
 	private int numGuests;
@@ -168,6 +169,14 @@ public class Booking {
 
 	public void setRoomTypeId(int roomTypeId) {
 		this.roomTypeId = roomTypeId;
+	}
+
+	public int getRoomId() {
+		return roomId;
+	}
+
+	public void setRoomId(int roomId) {
+		this.roomId = roomId;
 	}
 
 	public LocalDate getCheckIn() {
