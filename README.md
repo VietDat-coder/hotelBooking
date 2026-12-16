@@ -184,6 +184,8 @@ Các tích hợp này không cần thiết để khởi động trang web cơ b�
 | `HOTELBOOK_GOOGLE_REDIRECT_URI` | URL callback Google OAuth | Ví dụ `http://localhost:8080/hotelBooking/auth/google/callback`; phải đăng ký đúng URL trong Google Cloud |
 | `HOTELBOOK_GROQ_API_KEY` | Chatbot | Không đặt key thì API chatbot trả về 503 |
 | `HOTELBOOK_GROQ_MODEL` | Model Groq cho chatbot | Mặc định `llama-3.3-70b-versatile`; có thể đổi sang model Groq đang hoạt động |
+=======
+| `HOTELBOOK_GROQ_MODEL` | Chatbot | Tùy chọn; mặc định `llama-3.1-8b-instant` |
 | `HOTELBOOK_SMTP_HOST` | Máy chủ gửi email | Mặc định `localhost` |
 | `HOTELBOOK_SMTP_PORT` | Cổng SMTP | Mặc định `587` |
 | `HOTELBOOK_SMTP_USERNAME` | Tài khoản SMTP | Tùy chọn theo nhà cung cấp |
@@ -197,6 +199,8 @@ Các tích hợp này không cần thiết để khởi động trang web cơ b�
 $env:HOTELBOOK_VNPAY_TMN_CODE = "MA_MERCHANT_SANDBOX"
 $env:HOTELBOOK_VNPAY_HASH_SECRET = "KHOA_SANDBOX"
 ```
+
+Với chatbot, đặt `HOTELBOOK_GROQ_API_KEY` trong file `com.hotelBooking/src/main/resources/secrets.properties` (sao chép từ `secrets.properties.example` trước), hoặc đặt biến môi trường cùng tên trước khi khởi động Tomcat. Chỉ sửa file `secrets.properties`; file `.example` là mẫu và không được ứng dụng nạp. Sau khi đổi biến môi trường hoặc thay file trong bản WAR đã đóng gói, hãy khởi động lại/redeploy ứng dụng.
 
 ### Thư mục lưu ảnh upload (`HOTELBOOK_UPLOAD_DIR`)
 

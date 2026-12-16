@@ -521,18 +521,20 @@ CREATE TABLE `hotel_images` (
 --
 
 INSERT INTO `hotel_images` (`id`, `hotel_id`, `image_url`, `caption`, `is_primary`, `sort_order`, `uploaded_at`) VALUES
-(1, 7, '/hotel-images/7/aa389259-d393-4d75-a921-8a5c0464577d.jpg', NULL, 1, 0, '2026-04-27 23:10:39'),
-(2, 1, 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=800', 'Mặt tiền Hanoi Grand Hotel', 1, 0, '2026-11-29 14:36:40'),
-(3, 1, 'https://images.unsplash.com/photo-1582719508461-905c673771fd?w=800', 'Sảnh lễ tân sang trọng', 0, 1, '2026-11-29 14:36:40'),
-(4, 2, 'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=800', 'Hồ bơi vô cực Da Nang Beach Resort', 1, 0, '2026-11-29 14:36:40'),
-(5, 2, 'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=800', 'Bãi biển riêng buổi hoàng hôn', 0, 1, '2026-11-29 14:36:40'),
-(6, 3, 'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=800', 'Kiến trúc cổ điển Hội An', 1, 0, '2026-11-29 14:36:40'),
-(7, 4, 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800', 'Toàn cảnh Khách sạn test1', 1, 0, '2026-11-29 14:36:40'),
-(8, 5, 'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=800', 'Hanoi Luxury Hotel 1', 1, 0, '2026-11-29 14:36:40'),
-(9, 6, 'https://images.unsplash.com/photo-1590490360182-c33d57733427?w=800', 'Hanoi Luxury Hotel 2', 1, 0, '2026-11-29 14:36:40'),
-(10, 8, 'https://images.unsplash.com/photo-1584132967334-10e028bd69f7?w=800', 'Danang Sea View 2', 1, 0, '2026-11-29 14:36:40'),
-(11, 13, 'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800', 'Phu Quoc Resort 1', 1, 0, '2026-11-29 14:36:40'),
-(12, 5, '/hotel-images/5/bd4e9e09-8341-4c8d-9e2c-b6f729dc0130.jpg', NULL, 0, 0, '2026-12-02 14:47:58');
+(1, 7, '/hotel-images/7/95687ffb-b4c0-4e9d-b38f-629f9d03805f.jpg', NULL, 1, 0, '2026-04-27 23:10:39'),
+(2, 1, '/hotel-images/1/hotel-image-2.jpg', 'Mặt tiền Hanoi Grand Hotel', 1, 0, '2026-11-29 14:36:40'),
+(3, 1, '/hotel-images/1/hotel-image-3.jpg', 'Sảnh lễ tân sang trọng', 0, 1, '2026-11-29 14:36:40'),
+(4, 2, '/hotel-images/2/hotel-image-4.jpg', 'Hồ bơi vô cực Da Nang Beach Resort', 1, 0, '2026-11-29 14:36:40'),
+(5, 2, '/hotel-images/2/hotel-image-5.jpg', 'Bãi biển riêng buổi hoàng hôn', 0, 1, '2026-11-29 14:36:40'),
+(6, 3, '/hotel-images/3/eaa6e694-527d-435c-825d-ce47a832d6f8.jpg', 'Kiến trúc cổ điển Hội An', 1, 0, '2026-11-29 14:36:40'),
+(7, 4, '/hotel-images/4/hotel-image-7.jpg', 'Toàn cảnh Khách sạn test1', 1, 0, '2026-11-29 14:36:40'),
+(8, 5, '/hotel-images/5/e11627a1-9086-4167-9cd2-5d825f74a6d5.jpg', 'Hanoi Luxury Hotel 1', 1, 0, '2026-11-29 14:36:40'),
+(9, 6, '/hotel-images/6/846816ca-cf9a-4733-97df-d0f8c96c89f6.jpg', 'Hanoi Luxury Hotel 2', 1, 0, '2026-11-29 14:36:40'),
+(10, 8, '/hotel-images/8/c0adb611-34ec-4489-8d32-666ff4be8350.jpg', 'Danang Sea View 2', 1, 0, '2026-11-29 14:36:40'),
+(11, 13, '/hotel-images/13/hotel-image-11.jpg', 'Phu Quoc Resort 1', 1, 0, '2026-11-29 14:36:40'),
+(12, 5, '/hotel-images/5/bd4e9e09-8341-4c8d-9e2c-b6f729dc0130.jpg', NULL, 0, 0, '2026-12-02 14:47:58'),
+(13, 18, '/hotel-images/18/fa72dbf7-fb7d-42bf-9e44-21a51b988933.jpg', NULL, 1, 0, '2026-12-03 15:27:23'),
+(14, 24, '/hotel-images/24/2f023d03-6b8c-4aea-a3b8-00ec1cdde60f.jpg', NULL, 1, 0, '2026-12-03 15:27:23');
 
 -- --------------------------------------------------------
 
@@ -1814,18 +1816,31 @@ CREATE TABLE `room_type_images` (
 
 INSERT INTO `room_type_images` (`id`, `room_type_id`, `image_url`, `is_primary`, `sort_order`, `uploaded_at`) VALUES
 (1, 15, '/hotel-images/rooms/15/5b45a3aa-4a19-4a33-8889-3c1cd0d2839c.jpg', 1, 0, '2026-04-27 22:52:42'),
-(2, 15, '/hotel-images/rooms/15/0012e717-e221-42a1-b67f-efd7981c6748.jpg', 0, 0, '2026-04-27 22:53:41'),
 (3, 15, '/hotel-images/rooms/15/f1145e55-75fd-43a0-9e38-813dcd7f5ae8.jpg', 0, 0, '2026-04-27 22:53:47'),
 (4, 16, '/hotel-images/rooms/16/71218f79-8964-4fc2-b242-1b5d63f145be.webp', 1, 0, '2026-05-19 10:07:22'),
-(5, 1, 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800', 1, 0, '2026-11-29 14:36:40'),
-(6, 2, 'https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=800', 1, 0, '2026-11-29 14:36:40'),
-(7, 3, 'https://images.unsplash.com/photo-1591088398332-8a7791972843?w=800', 1, 0, '2026-11-29 14:36:40'),
-(8, 4, 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800', 1, 0, '2026-11-29 14:36:40'),
-(9, 5, 'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=800', 1, 0, '2026-11-29 14:36:40'),
-(10, 6, 'https://images.unsplash.com/photo-1595576508898-0ad5c879a061?w=800', 1, 0, '2026-11-29 14:36:40'),
-(11, 7, 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800', 1, 0, '2026-11-29 14:36:40'),
-(12, 8, 'https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?w=800', 1, 0, '2026-11-29 14:36:40'),
-(13, 9, 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800', 1, 0, '2026-11-29 14:36:40');
+(5, 1, '/hotel-images/rooms/1/room-image-5.jpg', 1, 0, '2026-11-29 14:36:40'),
+(6, 2, '/hotel-images/rooms/2/room-image-6.jpg', 1, 0, '2026-11-29 14:36:40'),
+(7, 3, '/hotel-images/rooms/3/room-image-7.jpg', 1, 0, '2026-11-29 14:36:40'),
+(8, 4, '/hotel-images/rooms/4/room-image-8.jpg', 1, 0, '2026-11-29 14:36:40'),
+(9, 5, '/hotel-images/rooms/5/room-image-9.jpg', 1, 0, '2026-11-29 14:36:40'),
+(10, 6, '/hotel-images/rooms/6/room-image-10.jpg', 1, 0, '2026-11-29 14:36:40'),
+(11, 7, '/hotel-images/rooms/7/room-image-11.jpg', 1, 0, '2026-11-29 14:36:40'),
+(12, 8, '/hotel-images/rooms/8/room-image-12.jpg', 1, 0, '2026-11-29 14:36:40'),
+(13, 9, '/hotel-images/rooms/9/room-image-13.jpg', 1, 0, '2026-11-29 14:36:40'),
+(14, 106, '/hotel-images/rooms/106/aa64a5a3-e1d7-4d0e-8223-a5bc245fded0.jpg', 1, 0, '2026-12-03 15:27:23'),
+(15, 107, '/hotel-images/rooms/107/6b8f573c-54a8-4886-ae51-929638b8eb67.jpg', 1, 0, '2026-12-03 15:27:23'),
+(16, 108, '/hotel-images/rooms/108/9eaeef9d-851a-4110-a5f6-a5a8e2cacdfa.jpg', 1, 0, '2026-12-03 15:27:23'),
+(17, 109, '/hotel-images/rooms/109/ff189732-b494-4275-bbd7-14d23f311e3e.jpg', 1, 0, '2026-12-03 15:27:23'),
+(18, 13, '/hotel-images/rooms/13/ee0c5ea3-1944-42ce-af92-1998513f1fbd.jpg', 1, 0, '2026-12-03 15:27:23'),
+(19, 14, '/hotel-images/rooms/14/be4b19c9-538c-4307-a037-00085ddf59b7.jpg', 1, 0, '2026-12-03 15:27:23'),
+(20, 44, '/hotel-images/rooms/44/377b3c43-7491-4556-b6ed-6188259cb8c7.jpg', 1, 0, '2026-12-03 15:27:23'),
+(21, 45, '/hotel-images/rooms/45/39438d8a-a7c7-4d65-9138-bfc72766d66f.jpg', 1, 0, '2026-12-03 15:27:23'),
+(22, 46, '/hotel-images/rooms/46/aa59797a-c956-44bd-8a37-a2ef346b7fe7.jpg', 1, 0, '2026-12-03 15:27:23'),
+(23, 47, '/hotel-images/rooms/47/0ac3d05b-41d5-4607-b71c-44be4170e209.jpg', 1, 0, '2026-12-03 15:27:23'),
+(24, 75, '/hotel-images/rooms/75/9a42089e-a449-4e10-a34e-6a1a382b0f0d.jpg', 1, 0, '2026-12-03 15:27:23'),
+(25, 76, '/hotel-images/rooms/76/8a525e8e-3d62-4d85-872e-58f4f3c7bb44.jpg', 1, 0, '2026-12-03 15:27:23'),
+(26, 77, '/hotel-images/rooms/77/f236db0d-b769-4ec0-8f4f-6c54591ba4c6.jpg', 1, 0, '2026-12-03 15:27:23'),
+(27, 78, '/hotel-images/rooms/78/574a365a-71d7-4380-a6ab-bf80e8a21812.jpg', 1, 0, '2026-12-03 15:27:23');
 
 -- --------------------------------------------------------
 
@@ -2092,7 +2107,7 @@ ALTER TABLE `hotel_amenities`
 -- AUTO_INCREMENT cho bảng `hotel_images`
 --
 ALTER TABLE `hotel_images`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=15;
 
 --
 -- AUTO_INCREMENT cho bảng `notifications`
@@ -2140,7 +2155,7 @@ ALTER TABLE `room_types`
 -- AUTO_INCREMENT cho bảng `room_type_images`
 --
 ALTER TABLE `room_type_images`
-  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id` int(10) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=28;
 
 --
 -- AUTO_INCREMENT cho bảng `users`
