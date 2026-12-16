@@ -7,8 +7,6 @@ import java.util.Properties;
 
 public final class AppConfig {
 
-	private static final Properties LOCAL_CONFIG = loadLocalConfig();
-
 	private AppConfig() {
 	}
 
@@ -22,7 +20,7 @@ public final class AppConfig {
 			value = System.getenv(environmentVariable);
 		}
 		if (value == null || value.trim().isEmpty()) {
-			value = LOCAL_CONFIG.getProperty(environmentVariable);
+			value = loadLocalConfig().getProperty(environmentVariable);
 		}
 		if (value == null || value.trim().isEmpty()) {
 			return fallback;

@@ -22,9 +22,7 @@ import com.hotelBooking.util.AppConfig;
 public class ChatbotServlet extends HttpServlet {
 
 
-	private static final String GROQ_API_KEY = AppConfig.get("HOTELBOOK_GROQ_API_KEY", "");
-
-	private static final String MODEL = "llama-3.1-8b-instant";
+	private static final String MODEL = AppConfig.get("HOTELBOOK_GROQ_MODEL", "llama-3.1-8b-instant");
 
 	private static final String API_URL = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -55,7 +53,8 @@ public class ChatbotServlet extends HttpServlet {
 			resp.getWriter().write("{\"error\": \"Tin nhắn trống\"}");
 			return;
 		}
-		if (GROQ_API_KEY.isEmpty()) {
+		String groqApiKey = AppConfig.get("HOTELBOOK_GROQ_API_KEY", "");
+		if (groqApiKey.isEmpty()) {
 			resp.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
 			resp.getWriter().write("{\"error\": \"Trợ lý AI hiện chưa được cấu hình.\"}");
 			return;
@@ -98,7 +97,7 @@ public class ChatbotServlet extends HttpServlet {
 			HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 			conn.setRequestMethod("POST");
 			conn.setRequestProperty("Content-Type", "application/json");
-			conn.setRequestProperty("Authorization", "Bearer " + GROQ_API_KEY);
+			conn.setRequestProperty("Authorization", "Bearer " + groqApiKey);
 			conn.setConnectTimeout(5000);
 			conn.setReadTimeout(15000);
 			conn.setDoOutput(true);

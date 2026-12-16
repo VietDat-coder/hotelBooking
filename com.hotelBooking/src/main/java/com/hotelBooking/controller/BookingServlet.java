@@ -30,14 +30,6 @@ import com.hotelBooking.util.BookingRequestParser;
 import com.hotelBooking.util.MessageUtil;
 import com.hotelBooking.util.ValidationUtil;
 
-/**
- * BookingServlet – xử lý đặt phòng và quản lý booking của customer.
- *
- * Route mapping: GET /customer/booking/new → form đặt phòng (step 2: confirm)
- * POST /customer/booking/create → xử lý tạo booking GET
- * /customer/booking/history → lịch sử đặt phòng GET /customer/booking/detail →
- * chi tiết 1 booking POST /customer/booking/cancel → hủy booking
- */
 @WebServlet(name = "BookingServlet", urlPatterns = { "/customer/booking/new", "/customer/booking/create",
 		"/customer/booking/history", "/customer/booking/detail", "/customer/booking/cancel",
 		"/customer/booking/checkin", "/customer/room/detail" })
@@ -89,7 +81,6 @@ public class BookingServlet extends HttpServlet {
 		}
 	}
 
-	// ── FORM ĐẶT PHÒNG (trang xác nhận trước khi submit) ─────
 
 	private void showBookingForm(HttpServletRequest req, HttpServletResponse resp)
 			throws ServletException, IOException {

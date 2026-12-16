@@ -183,30 +183,31 @@
 				</div>
 				<div class="bk-areas-grid">
 					<c:forEach var="area" items="${areas}" begin="0" end="5">
-						<c:set var="areaImg" value="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800" />
+						<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/2/hotel-image-4.jpg" />
 						<c:choose>
 							<c:when test="${area.slug == 'ha-noi'}">
-								<c:set var="areaImg" value="https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?w=800" />
+								<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/1/hotel-image-2.jpg" />
 							</c:when>
 							<c:when test="${area.slug == 'da-nang'}">
-								<c:set var="areaImg" value="https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?w=800" />
+								<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/2/hotel-image-4.jpg" />
 							</c:when>
 							<c:when test="${area.slug == 'hoi-an'}">
-								<c:set var="areaImg" value="https://images.unsplash.com/photo-1528127269322-539801943592?w=800" />
+								<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/3/eaa6e694-527d-435c-825d-ce47a832d6f8.jpg" />
 							</c:when>
 							<c:when test="${area.slug == 'nha-trang'}">
-								<c:set var="areaImg" value="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800" />
+								<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/2/hotel-image-5.jpg" />
 							</c:when>
 							<c:when test="${area.slug == 'phu-quoc'}">
-								<c:set var="areaImg" value="https://images.unsplash.com/photo-1540541338287-41700207dee6?w=800" />
+								<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/13/hotel-image-11.jpg" />
 							</c:when>
 							<c:when test="${area.slug == 'ho-chi-minh'}">
-								<c:set var="areaImg" value="https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=800" />
+								<c:set var="areaImg" value="${pageContext.request.contextPath}/static/images/hotel-images/18/fa72dbf7-fb7d-42bf-9e44-21a51b988933.jpg" />
 							</c:when>
 						</c:choose>
 						<a class="bk-area-card"
 							href="${pageContext.request.contextPath}/hotels?areaId=${area.id}&amp;checkIn=${checkIn}&amp;checkOut=${checkOut}">
-							<img class="bk-area-card__img" src="${areaImg}" alt="<c:out value='${area.name}'/>" loading="lazy">
+							<img class="bk-area-card__img" src="${areaImg}" alt="<c:out value='${area.name}'/>" loading="lazy"
+								onerror="this.onerror=null;this.src='${pageContext.request.contextPath}/static/images/no-image.svg'">
 							<div class="bk-area-card__overlay">
 								<span class="bk-area-card__province"><c:out value="${area.province}" /></span>
 								<div class="bk-area-card__name">

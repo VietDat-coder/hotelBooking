@@ -6983,14 +6983,6 @@ img {
 	transition: opacity .3s ease;
 }
 
-img[loading="lazy"] {
-	opacity: 0;
-}
-
-img[loading="lazy"].loaded {
-	opacity: 1;
-}
-
 /* Button ripple micro-interaction */
 .bh-btn,
 .hd-room-card__cta,
