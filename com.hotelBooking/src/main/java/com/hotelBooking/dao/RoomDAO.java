@@ -12,16 +12,13 @@ import java.util.logging.Logger;
 import com.hotelBooking.util.DBConnection;
 
 /**
- * RoomDAO – thao tác với bảng `rooms` (phòng vật lý cụ thể). Mỗi room_type có
- * thể có nhiều rooms: ví dụ Standard Room → Stan 101, Stan 102, Stan 103.
- *
- * NGUYÊN TẮC: Java không trực tiếp UPDATE rooms.status khi booking, việc đó do
- * trigger trg_booking_completed_free_room xử lý.
+ * Reads optional physical-room data for legacy schemas. Current inventory is
+ * tracked by room_types; migration V3 removes the physical rooms tables.
  */
 public class RoomDAO {
 
 	/**
-	 * Đếm phòng vật lý theo trạng thái cho tất cả khách sạn thuộc owner.
+	 * Đếm phòng theo trạng thái, dùng tồn kho loại phòng nếu không có bảng rooms.
 	 */
 	public java.util.Map<String, Integer> countStatusesByOwner(int ownerId) {
 		java.util.Map<String, Integer> result = new java.util.LinkedHashMap<>();
@@ -48,7 +45,11 @@ public class RoomDAO {
 				}
 			}
 		} catch (SQLException e) {
-			LOGGER.log(Level.SEVERE, "countStatusesByOwner() ownerId=" + ownerId, e);
+			if (isMissingTable(e)) {
+				LOGGER.info("Physical rooms table is not installed; using room-type inventory.");
+			} else {
+				LOGGER.log(Level.SEVERE, "countStatusesByOwner() ownerId=" + ownerId, e);
+			}
 		}
 
 		int physicalRoomCount = result.get("available") + result.get("occupied") + result.get("maintenance");
@@ -85,10 +86,7 @@ public class RoomDAO {
 	// LẤY DANH SÁCH PHÒNG CỦA MỘT LOẠI PHÒNG
 	// ==========================================================
 
-	/**
-	 * Lấy tất cả phòng của một loại phòng (kể cả occupied). Dùng cho owner để quản
-	 * lý.
-	 */
+	/** Returns physical rooms for a room type, or an empty list when the table is absent. */
 	public List<java.util.Map<String, Object>> findByRoomType(int roomTypeId) {
 		List<java.util.Map<String, Object>> list = new ArrayList<>();
 		String sql = "SELECT id, hotel_id, room_type_id, room_number, floor, status, notes, created_at "
@@ -109,9 +107,15 @@ public class RoomDAO {
 				}
 			}
 		} catch (SQLException e) {
-			LOGGER.log(Level.SEVERE, "findByRoomType() roomTypeId=" + roomTypeId, e);
+			if (!isMissingTable(e)) {
+				LOGGER.log(Level.SEVERE, "findByRoomType() roomTypeId=" + roomTypeId, e);
+			}
 		}
 		return list;
+	}
+
+	private static boolean isMissingTable(SQLException e) {
+		return e.getErrorCode() == 1146 || "42S02".equals(e.getSQLState());
 	}
 
 	/**
@@ -186,7 +190,7 @@ public class RoomDAO {
 				return rs.next() ? rs.getInt(1) : 0;
 			}
 		} catch (SQLException e) {
-			if (e.getErrorCode() == 1146 || "42S02".equals(e.getSQLState())) {
+			if (isMissingTable(e)) {
 				LOGGER.info("Physical rooms table is not installed; using room-type inventory.");
 				return 0;
 			}

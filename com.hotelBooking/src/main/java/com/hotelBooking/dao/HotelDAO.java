@@ -33,9 +33,6 @@ public class HotelDAO {
 			+ "LEFT JOIN areas a ON h.area_id = a.id " 			+ "LEFT JOIN users u ON h.owner_id = u.id "
 			+ "LEFT JOIN hotel_types ht ON h.hotel_type_id = ht.id ";
 
-	// ==========================================================
-	// CUSTOMER – TÌM KIẾM KHÁCH SẠN
-	// ==========================================================
 
 	public List<Hotel> search(int areaId, BigDecimal minPrice, BigDecimal maxPrice, int minRating, int minStars,
 			String keyword, String sortBy, int offset, int limit) {
@@ -282,7 +279,6 @@ public class HotelDAO {
 		return null;
 	}
 
-	/** Lấy chi tiết – chỉ trả khi status = ACTIVE (dùng cho trang public) */
 	public Hotel findActiveById(int id) {
 		String sql = SELECT_FULL + "WHERE h.id = ? AND h.status = 'ACTIVE'";
 
@@ -301,7 +297,7 @@ public class HotelDAO {
 		return null;
 	}
 
-	/** Danh sách khách sạn của một owner */
+
 	public List<Hotel> findByOwner(int ownerId) {
 		String sql = SELECT_FULL + "WHERE h.owner_id = ? ORDER BY h.created_at DESC";
 
@@ -321,7 +317,6 @@ public class HotelDAO {
 		return list;
 	}
 
-	/** Danh sách khách sạn đã được duyệt và đang hoạt động của owner */
 	public List<Hotel> findActiveByOwner(int ownerId) {
 		String sql = SELECT_FULL + "WHERE h.owner_id = ? AND h.status = 'ACTIVE' ORDER BY h.created_at DESC";
 
@@ -339,9 +334,7 @@ public class HotelDAO {
 		return list;
 	}
 
-	// ==========================================================
-	// OWNER – CRUD
-	// ==========================================================
+
 
 	public int insert(Hotel hotel) {
 		String sql = "INSERT INTO hotels (owner_id, area_id, hotel_type_id, name, description, address, "

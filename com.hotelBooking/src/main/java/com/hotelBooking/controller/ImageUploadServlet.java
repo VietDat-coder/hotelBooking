@@ -25,22 +25,6 @@ import com.hotelBooking.model.User;
 import com.hotelBooking.util.AppConfig;
 import com.hotelBooking.util.ValidationUtil;
 
-/**
- * ImageUploadServlet – quản lý ảnh khách sạn VÀ ảnh loại phòng.
- *
- * Hotel routes: POST /owner/hotels/images/upload → upload ảnh hotel POST
- * /owner/hotels/images/delete → xóa ảnh hotel POST /owner/hotels/images/primary
- * → đặt primary hotel
- *
- * Room routes: POST /owner/rooms/images/upload → upload ảnh phòng POST
- * /owner/rooms/images/delete → xóa ảnh phòng POST /owner/rooms/images/primary →
- * đặt primary phòng
- *
- * Static serving: GET /hotel-images/* → phục vụ file từ uploadBaseDir
- *
- * File lưu: {uploadBaseDir}/{hotelId}/{uuid}.ext (hotel)
- * {uploadBaseDir}/rooms/{roomTypeId}/{uuid}.ext (room)
- */
 @WebServlet(name = "ImageUploadServlet", urlPatterns = { "/owner/hotels/images/upload", "/owner/hotels/images/delete",
 		"/owner/hotels/images/primary", "/owner/rooms/images/upload", "/owner/rooms/images/delete",
 		"/owner/rooms/images/primary", "/hotel-images/*" })
@@ -51,7 +35,6 @@ public class ImageUploadServlet extends HttpServlet {
 	private static final int MAX_IMAGES = 10;
 	private static final String[] ALLOWED_TYPES = { "image/jpeg", "image/png", "image/webp", "image/gif" };
 
-	/** Thư mục gốc lưu file – nằm ngoài webapp, không bị xóa khi redeploy */
 	private File uploadBaseDir;
 
 	private final HotelDAO hotelDAO = new HotelDAO();

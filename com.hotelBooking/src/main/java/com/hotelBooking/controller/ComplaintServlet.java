@@ -18,13 +18,6 @@ import com.hotelBooking.model.User;
 import com.hotelBooking.util.MessageUtil;
 import com.hotelBooking.util.ValidationUtil;
 
-/**
- * ComplaintServlet – customer gửi và theo dõi khiếu nại.
- *
- * Routes: GET /customer/complaints → danh sách khiếu nại của customer GET
- * /customer/complaints/submit → form gửi khiếu nại POST
- * /customer/complaints/submit → xử lý gửi
- */
 @WebServlet(name = "ComplaintServlet", urlPatterns = { "/customer/complaints", "/customer/complaints/submit" })
 public class ComplaintServlet extends HttpServlet {
 
@@ -49,7 +42,6 @@ public class ComplaintServlet extends HttpServlet {
 		handleSubmit(req, resp);
 	}
 
-	// ── DANH SÁCH KHIẾU NẠI CỦA CUSTOMER ────────────────────
 
 	private void showList(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		User customer = getCustomer(req);
@@ -58,7 +50,6 @@ public class ComplaintServlet extends HttpServlet {
 		req.getRequestDispatcher("/views/customer/complaint-list.jsp").forward(req, resp);
 	}
 
-	// ── FORM GỬI KHIẾU NẠI ───────────────────────────────────
 
 	private void showSubmitForm(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		User customer = getCustomer(req);
@@ -72,14 +63,12 @@ public class ComplaintServlet extends HttpServlet {
 
 		Booking booking = bookingDAO.findById(bookingId);
 
-		// Kiểm tra: booking phải thuộc về customer này
-		if (booking == null || booking.getCustomerId() != customer.getId()) {
+				if (booking == null || booking.getCustomerId() != customer.getId()) {
 			resp.sendError(403);
 			return;
 		}
 
-		// Đã có khiếu nại cho booking này rồi
-		if (complaintDAO.existsByBookingId(bookingId)) {
+				if (complaintDAO.existsByBookingId(bookingId)) {
 			resp.sendRedirect(req.getContextPath() + "/customer/booking/detail?id=" + bookingId + "&error="
 					+ MessageUtil.encode("Đơn này đã gửi khiếu nại, không thể gửi thêm!"));
 			return;
@@ -89,8 +78,7 @@ public class ComplaintServlet extends HttpServlet {
 		req.getRequestDispatcher("/views/customer/complaint-submit.jsp").forward(req, resp);
 	}
 
-	// ── XỬ LÝ GỬI KHIẾU NẠI ─────────────────────────────────
-
+	
 	private void handleSubmit(HttpServletRequest req, HttpServletResponse resp) throws IOException, ServletException {
 
 		User customer = getCustomer(req);
@@ -98,8 +86,7 @@ public class ComplaintServlet extends HttpServlet {
 		String title = req.getParameter("title");
 		String content = req.getParameter("content");
 
-		// Validate input
-		if (bookingId <= 0 || !ValidationUtil.isValidLength(title, 255) || !ValidationUtil.notBlank(content)) {
+				if (bookingId <= 0 || !ValidationUtil.isValidLength(title, 255) || !ValidationUtil.notBlank(content)) {
 			req.setAttribute("error", "Vui lòng điền đầy đủ thông tin khiếu nại.");
 			showSubmitForm(req, resp);
 			return;
@@ -117,8 +104,7 @@ public class ComplaintServlet extends HttpServlet {
 			return;
 		}
 
-		// Tạo complaint
-		Complaint complaint = new Complaint();
+				Complaint complaint = new Complaint();
 		complaint.setCustomerId(customer.getId());
 		complaint.setBookingId(bookingId);
 		complaint.setHotelId(booking.getHotelId());

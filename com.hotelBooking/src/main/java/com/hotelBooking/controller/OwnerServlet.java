@@ -28,21 +28,6 @@ import com.hotelBooking.model.User;
 import com.hotelBooking.util.MessageUtil;
 import com.hotelBooking.util.ValidationUtil;
 
-/**
- * OwnerServlet – toàn bộ chức năng của Hotel Owner.
- *
- * Routes: GET /owner/dashboard → dashboard tổng quan GET /owner/hotels → danh
- * sách khách sạn của owner GET /owner/hotels/add → form thêm khách sạn POST
- * /owner/hotels/add → xử lý thêm GET /owner/hotels/edit → form sửa khách sạn
- * POST /owner/hotels/edit → xử lý sửa POST /owner/hotels/toggle-auto → bật/tắt
- * auto_accept GET /owner/rooms → danh sách phòng theo hotel GET
- * /owner/rooms/add → form thêm loại phòng POST /owner/rooms/add → xử lý thêm
- * phòng GET /owner/rooms/edit → form sửa phòng POST /owner/rooms/edit → xử lý
- * sửa phòng GET /owner/bookings → danh sách booking của hotel POST
- * /owner/bookings/confirm → xác nhận booking (auto_accept=false) POST
- * /owner/bookings/reject → từ chối booking GET /owner/reviews → danh sách
- * review, phản hồi POST /owner/reviews/reply → gửi phản hồi review
- */
 @WebServlet(name = "OwnerServlet", urlPatterns = { "/owner/dashboard", "/owner/hotels", "/owner/hotels/add",
 		"/owner/hotels/edit", "/owner/hotels/toggle-auto", "/owner/rooms", "/owner/rooms/add", "/owner/rooms/edit",
 		"/owner/rooms/toggle", "/owner/bookings", "/owner/bookings/confirm", "/owner/bookings/reject",
@@ -55,7 +40,6 @@ import com.hotelBooking.util.ValidationUtil;
 public class OwnerServlet extends HttpServlet {
 
 	private static final int PAGE_SIZE = 10;
-
 	private final HotelDAO hotelDAO = new HotelDAO();
 	private final HotelImageDAO hotelImageDAO = new HotelImageDAO();
 	private final RoomTypeDAO roomTypeDAO = new RoomTypeDAO();
@@ -68,7 +52,6 @@ public class OwnerServlet extends HttpServlet {
 	private final UserDAO userDAO = new UserDAO();
 	private final com.hotelBooking.dao.RoomDAO roomDAO = new com.hotelBooking.dao.RoomDAO();
 
-	// ── DISPATCH ─────────────────────────────────────────────
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		String uri = req.getRequestURI();
@@ -161,24 +144,19 @@ public class OwnerServlet extends HttpServlet {
 		}
 	}
 
-	// ── DASHBOARD ─────────────────────────────────────────────
 
 	private void showDashboard(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		User owner = getOwner(req);
 		int ownerId = owner.getId();
 		List<Hotel> hotels = hotelDAO.findByOwner(ownerId);
-
 		int pendingCount = bookingDAO.countPendingByOwner(ownerId);
 		int totalBookings = bookingDAO.countTotalByOwner(ownerId);
 		java.math.BigDecimal totalRevenue = bookingDAO.totalRevenueByOwner(ownerId);
 		java.util.List<java.util.Map<String, Object>> roomStatus = bookingDAO.todayRoomStatusByOwner(ownerId);
 		java.util.List<java.util.Map<String, Object>> revenue7Days = bookingDAO.revenueLast7DaysByOwner(ownerId);
 		java.util.Map<String, Integer> roomStatusCounts = roomDAO.countStatusesByOwner(ownerId);
-		// Lấy tối đa 5 booking PENDING mới nhất để hiển thị nút duyệt nhanh trên
-		// dashboard
 		List<Booking> pendingBookings = bookingDAO.findByOwner(ownerId, "PENDING", 0, 5);
 		List<Booking> todayActions = bookingDAO.findTodayActionsByOwner(ownerId);
-
 		req.setAttribute("hotels", hotels);
 		req.setAttribute("pendingCount", pendingCount);
 		req.setAttribute("totalBookings", totalBookings);
@@ -192,9 +170,7 @@ public class OwnerServlet extends HttpServlet {
 		injectOwnerNotif(req, ownerId);
 		req.getRequestDispatcher("/views/owner/dashboard.jsp").forward(req, resp);
 	}
-
-	// ── QUẢN LÝ KHÁCH SẠN ────────────────────────────────────
-
+	
 	private void showHotels(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
 		User owner = getOwner(req);
 		int ownerId = owner.getId();
@@ -210,13 +186,12 @@ public class OwnerServlet extends HttpServlet {
 		Hotel hotel = null;
 		if (hotelId > 0) {
 			hotel = hotelDAO.findById(hotelId);
-			// Bảo vệ: chỉ owner đúng mới được sửa
 			if (hotel == null || hotel.getOwnerId() != owner.getId()) {
 				resp.sendError(403);
 				return;
 			}
 		}
-		req.setAttribute("hotel", hotel); // null = chế độ thêm mới
+		req.setAttribute("hotel", hotel);
 		req.setAttribute("areas", areaDAO.findAll());
 		req.setAttribute("hotelTypes", hotelDAO.findHotelTypes());
 		if (hotelId > 0) {
@@ -235,7 +210,6 @@ public class OwnerServlet extends HttpServlet {
 					+ MessageUtil.encode("Thêm khách sạn thất bại. Vui lòng thử lại."));
 			return;
 		}
-		// Redirect sang trang edit để owner upload ảnh ngay
 		resp.sendRedirect(req.getContextPath() + "/owner/hotels/edit?id=" + newId + "&msg="
 				+ MessageUtil.encode("Thêm khách sạn thành công! Hãy tải ảnh lên bên dưới.") + "#sectionImages");
 	}
@@ -244,7 +218,6 @@ public class OwnerServlet extends HttpServlet {
 		User owner = getOwner(req);
 		int hotelId = ValidationUtil.parseInt(req.getParameter("id"), 0);
 
-		// Kiểm tra quyền sở hữu
 		if (!hotelDAO.isOwner(hotelId, owner.getId())) {
 			resp.sendError(403);
 			return;
@@ -258,14 +231,7 @@ public class OwnerServlet extends HttpServlet {
 				+ MessageUtil.encode(ok ? "Cập nhật thành công" : "Cập nhật thất bại. Vui lòng thử lại."));
 	}
 
-	/**
-	 * Bật / tắt chế độ tự động nhận đặt phòng.
-	 *
-	 * Khi auto_accept = true: Trigger trg_booking_auto_accept sẽ tự UPDATE booking
-	 * PENDING → CONFIRMED ngay sau khi INSERT nếu còn đủ phòng. Khi auto_accept =
-	 * false: Booking ở PENDING, owner phải duyệt thủ công qua trang
-	 * /owner/bookings.
-	 */
+
 	private void handleToggleAutoAccept(HttpServletRequest req, HttpServletResponse resp) throws IOException {
 		User owner = getOwner(req);
 		int hotelId = ValidationUtil.parseInt(req.getParameter("hotelId"), 0);
@@ -285,12 +251,7 @@ public class OwnerServlet extends HttpServlet {
 		resp.sendRedirect(req.getContextPath() + "/owner/hotels?msg=" + msg);
 	}
 
-	// ── ĐẶT PHÒNG CHO KHÁCH (OWNER) ──────────────────────────
 
-	/**
-	 * Hiển thị form đặt phòng cho khách (owner thao tác trực tiếp). GET
-	 * /owner/booking/new?roomTypeId=X&hotelId=Y&checkIn=...&checkOut=...
-	 */
 	private void showOwnerBookingForm(HttpServletRequest req, HttpServletResponse resp)
 			throws ServletException, IOException {
 		User owner = getOwner(req);
@@ -495,7 +456,6 @@ public class OwnerServlet extends HttpServlet {
 		guestNote += "]";
 		special = guestNote + (special != null && !special.isBlank() ? " " + special : "");
 
-		// Store walk-ins as guest records; don't create accounts for them.
 		int customerId = linkedCustomer == null ? 0 : linkedCustomer.getId();
 		com.hotelBooking.service.BookingService svc = new com.hotelBooking.service.BookingService();
 		com.hotelBooking.service.BookingService.BookingResult result = svc.createBooking(customerId, roomTypeId,
@@ -518,10 +478,6 @@ public class OwnerServlet extends HttpServlet {
 					req.getContextPath() + "/customer/booking/detail?id=" + booking.getId());
 		}
 
-		// Bỏ logic tự động xác nhận thanh toán cho CASH, để lưu là PENDING
-		// Hệ thống sẽ thu 30% cọc khi check-in
-
-		// Nếu là VNPAY → tạo link và redirect
 		if (com.hotelBooking.model.Payment.Method.VNPAY.equals(payMethod)) {
 			try {
 				long amount = com.hotelBooking.util.VNPayUtil.toGatewayAmount(booking.getTotalPrice());

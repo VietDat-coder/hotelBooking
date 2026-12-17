@@ -24,7 +24,7 @@
 							<c:if test="${empty hotel}">
 								<p style="color:#92400e;background:#fef9c3;border:1px solid #fde68a;border-radius:8px;
                        padding:.6rem 1rem;font-size:.85rem;margin:.75rem 0 0;">
-									⚠️ Sau khi thêm, khách sạn sẽ ở trạng thái <strong>Chờ Admin duyệt</strong> trước
+									Sau khi thêm, khách sạn sẽ ở trạng thái <strong>Chờ Admin duyệt</strong> trước
 									khi hiển thị công khai.
 								</p>
 								<p style="color:#1e40af;background:#dbeafe;border:1px solid #bfdbfe;border-radius:8px;
